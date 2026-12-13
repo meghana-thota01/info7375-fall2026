@@ -21,7 +21,7 @@ print("DRY RUN — demonstrates pipeline mechanics only. NOT real benchmark data
 print("No API call has been made. Both model accounts are unfunded by choice.")
 print("="*70)
 
-with open("tables/real_tables.json") as f:
+with open("../data/real_tables.json") as f:
     tables = json.load(f)
 
 table = tables[0]  # first table

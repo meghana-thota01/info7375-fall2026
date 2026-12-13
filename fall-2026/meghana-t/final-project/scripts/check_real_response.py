@@ -3,7 +3,7 @@ import json
 from automated_checks import check_schema_valid, check_cited_figures_exist, check_percentage_tolerance
 from derive_label import derive_label
 
-tables = json.load(open("tables/real_tables.json"))
+tables = json.load(open("../data/real_tables.json"))
 table = next(t for t in tables if t["table_id"] == "region_01")
 
 real_response = {

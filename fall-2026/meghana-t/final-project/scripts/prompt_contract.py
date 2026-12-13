@@ -41,7 +41,7 @@ def build_response_schema():
     }
 
 if __name__ == "__main__":
-    with open("tables/all_tables.json") as f:
+    with open("../data/all_tables.json") as f:
         tables = json.load(f)
 
     example = next(t for t in tables if t["table_id"] == "sales_01")

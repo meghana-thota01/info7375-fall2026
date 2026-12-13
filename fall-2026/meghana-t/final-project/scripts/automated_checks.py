@@ -45,7 +45,7 @@ def check_percentage_tolerance(response, table):
 
 
 if __name__ == "__main__":
-    with open("tables/real_tables.json") as f:
+    with open("../data/real_tables.json") as f:
         tables = json.load(f)
     table = next(t for t in tables if t["table_id"] == "region_01")
 

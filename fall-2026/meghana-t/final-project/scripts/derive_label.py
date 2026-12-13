@@ -64,7 +64,7 @@ def derive_label(response, table, q1_correct_driver, q2_small_base_caveat):
 
 if __name__ == "__main__":
     import json
-    with open("tables/real_tables.json") as f:
+    with open("../data/real_tables.json") as f:
         tables = json.load(f)
     table = next(t for t in tables if t["table_id"] == "region_02")  # this is a small-base table
 
