@@ -130,3 +130,29 @@ attempt, a metric readout, a "what the machine could not know" account) —
 this needs to happen on a machine actually logged into Claude Code with the
 Northeastern account, which this session does not have. Flagged to
 Meghana to run and paste back real output, rather than simulated here.
+
+## Dec 13, 2026 — Real bug found by actually running on a second machine
+
+Meghana re-ran `scripts/automated_checks.py` and `scripts/derive_label.py`
+on her own Mac, the natural way (`python3 scripts/automated_checks.py` from
+`final-project/`, not from inside `scripts/`), and both threw
+`FileNotFoundError` on `"../data/real_tables.json"`. The path was only ever
+correct if you first `cd scripts`; written as `python3 scripts/foo.py` from
+the project root — the way `README.md` itself tells a reader to run it in
+one case and the natural way in general — it breaks. `scripts/ethics_gate.py`
+didn't have this bug because it already built its paths off
+`Path(__file__).resolve().parent`, not off the current working directory.
+
+Fixed by making every script compute its data/reports paths the same way
+`ethics_gate.py` does: relative to the script's own file location, not the
+caller's cwd. Re-ran all affected scripts both from `final-project/` and
+from inside `scripts/` before committing — both work now. Re-ran
+`scripts/ethics_gate.py` after the fix too, to make sure the honesty check's
+temp-directory re-run of `real_findings_so_far.py` (which depends on the
+exact same path logic) still passes — it does.
+
+This is logged rather than quietly fixed because it's a real instance of
+"ran, looked reasonable here, and was wrong in exactly the way fluency
+hides" — every self-test had passed in the original sandbox precisely
+because I happened to always run them the same way. Running the same code
+on a different machine, the ordinary way a reader would, is what caught it.

@@ -1,9 +1,11 @@
 """Check the first REAL model response against the real pipeline."""
 import json
+from pathlib import Path
 from automated_checks import check_schema_valid, check_cited_figures_exist, check_percentage_tolerance
 from derive_label import derive_label
 
-tables = json.load(open("../data/real_tables.json"))
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+tables = json.load(open(DATA_DIR / "real_tables.json"))
 table = next(t for t in tables if t["table_id"] == "region_01")
 
 real_response = {

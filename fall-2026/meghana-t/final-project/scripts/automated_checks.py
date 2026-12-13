@@ -3,6 +3,9 @@ The three automated checks from the Methods/Appendix. No human judgment —
 these run the same way every time, on any response.
 """
 import json
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 def check_schema_valid(response):
     """Check 1: response has all required fields with correct types."""
@@ -45,7 +48,7 @@ def check_percentage_tolerance(response, table):
 
 
 if __name__ == "__main__":
-    with open("../data/real_tables.json") as f:
+    with open(DATA_DIR / "real_tables.json") as f:
         tables = json.load(f)
     table = next(t for t in tables if t["table_id"] == "region_01")
 

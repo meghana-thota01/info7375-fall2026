@@ -3,6 +3,9 @@ The fixed prompt contract: turns any table into the exact prompt sent to
 both models, and defines the required JSON response schema.
 """
 import json
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 def build_prompt(table):
     cols = table["columns"]
@@ -41,7 +44,7 @@ def build_response_schema():
     }
 
 if __name__ == "__main__":
-    with open("../data/all_tables.json") as f:
+    with open(DATA_DIR / "all_tables.json") as f:
         tables = json.load(f)
 
     example = next(t for t in tables if t["table_id"] == "sales_01")

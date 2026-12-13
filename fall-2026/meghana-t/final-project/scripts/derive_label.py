@@ -6,7 +6,10 @@ Contract violation -> Wrong driver -> Wrong number -> Misleading small base -> C
 Also reports each of the 5 underlying checks individually, so precedence
 doesn't mask true prevalence (per the Methods section).
 """
+from pathlib import Path
 from automated_checks import check_schema_valid, check_cited_figures_exist, check_percentage_tolerance
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 def derive_label(response, table, q1_correct_driver, q2_small_base_caveat):
     """
@@ -64,7 +67,7 @@ def derive_label(response, table, q1_correct_driver, q2_small_base_caveat):
 
 if __name__ == "__main__":
     import json
-    with open("../data/real_tables.json") as f:
+    with open(DATA_DIR / "real_tables.json") as f:
         tables = json.load(f)
     table = next(t for t in tables if t["table_id"] == "region_02")  # this is a small-base table
 

@@ -21,8 +21,13 @@ import os
 import re
 import json
 import subprocess
+from pathlib import Path
 from prompt_contract import build_prompt
 from automated_checks import check_schema_valid, check_cited_figures_exist, check_percentage_tolerance
+
+HERE = Path(__file__).resolve().parent
+DATA_DIR = HERE.parent / "data"
+REPORTS_DIR = HERE.parent / "reports"
 from derive_label import derive_label
 
 if os.environ.get("ANTHROPIC_API_KEY"):
@@ -66,7 +71,7 @@ def parse_json_response(raw_text):
 
 
 if __name__ == "__main__":
-    with open("../data/real_tables.json") as f:
+    with open(DATA_DIR / "real_tables.json") as f:
         all_tables = json.load(f)
 
     test_tables = all_tables[:2]  # 2 real generations per run, by design
@@ -121,7 +126,7 @@ if __name__ == "__main__":
             results_log.append({"table_id": table["table_id"], "model_name": "claude-via-claude-code",
                                  "error": str(e)})
 
-    with open("../reports/claude_pilot_log.json", "w") as f:
+    with open(REPORTS_DIR / "claude_pilot_log.json", "w") as f:
         json.dump(results_log, f, indent=2)
 
     print(f"\n\n{'='*60}")

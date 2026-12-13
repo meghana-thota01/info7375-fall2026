@@ -4,10 +4,15 @@ all checked against real ground truth from the actual Superstore data.
 This is genuine benchmark progress, not a placeholder demonstration.
 """
 import json
+from pathlib import Path
 from derive_label import derive_label
 from findings_report import build_findings_table, print_findings_table
 
-tables = json.load(open("../data/real_tables.json"))
+HERE = Path(__file__).resolve().parent
+DATA_DIR = HERE.parent / "data"
+REPORTS_DIR = HERE.parent / "reports"
+
+tables = json.load(open(DATA_DIR / "real_tables.json"))
 t_region01 = next(t for t in tables if t["table_id"] == "region_01")
 t_category01 = next(t for t in tables if t["table_id"] == "category_01")
 t_region02 = next(t for t in tables if t["table_id"] == "region_02")
@@ -46,7 +51,7 @@ claude_region02 = {"insight_sentence": "Total profit rose 20.00% from 51,684.29 
 r = derive_label(claude_region02, t_region02, q1_correct_driver=True, q2_small_base_caveat=None)
 results.append({"model_name": "claude-sonnet-5-5", **r})
 
-with open("../reports/pilot_findings.json", "w") as f:
+with open(REPORTS_DIR / "pilot_findings.json", "w") as f:
     json.dump(results, f, indent=2)
 
 print("=== REAL FINDINGS (6 of 36 generations run so far) ===\n")

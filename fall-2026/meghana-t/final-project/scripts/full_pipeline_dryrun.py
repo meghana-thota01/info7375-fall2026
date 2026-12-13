@@ -11,6 +11,7 @@ proves the PIPELINE MECHANICS work end-to-end; it reports no benchmark
 results, real or implied.
 """
 import json
+from pathlib import Path
 from prompt_contract import build_prompt
 from automated_checks import check_schema_valid, check_cited_figures_exist, check_percentage_tolerance
 from derive_label import derive_label
@@ -21,7 +22,8 @@ print("DRY RUN — demonstrates pipeline mechanics only. NOT real benchmark data
 print("No API call has been made. Both model accounts are unfunded by choice.")
 print("="*70)
 
-with open("../data/real_tables.json") as f:
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+with open(DATA_DIR / "real_tables.json") as f:
     tables = json.load(f)
 
 table = tables[0]  # first table
