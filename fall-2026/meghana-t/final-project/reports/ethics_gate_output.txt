@@ -1,0 +1,18 @@
+ETHICS GATE — privacy + honesty
+
+=== PART A: PRIVACY ===
+  [ok]   18 tracked files found under final-project/ to scan.
+  [ok]   No real API keys, private-key blocks, or hardcoded key assignments found in tracked files.
+  [ok]   No data/private/ directory present (nothing to leak).
+  [ok]   .gitignore explicitly excludes data/private/.
+
+=== PART B: HONESTY ===
+  [ok]   data/real_tables.json has exactly 18 tables, matching every 'Methods' claim.
+  [ok]   Exactly 1 table has small_base=true, matching the brief's disclosed 1-of-18 limitation.
+  [ok]   reports/pilot_findings.json has exactly 6 entries, matching the '6 of 36' claim everywhere else.
+  [ok]   reports/pilot_findings.json exactly matches a fresh re-run of real_findings_so_far.py — not hand-edited.
+  [ok]   No overclaiming language ('final results', 'proves that', 'definitively') found in the project brief.
+
+============================================================
+GATE: PASS — privacy clean, honesty checks hold.
+============================================================
