@@ -1,0 +1,102 @@
+# AI Dashboard Insight Benchmark
+
+## What it is
+
+A benchmark that tests whether an AI model's written business-dashboard
+insight actually matches the table it was given. It sends 18 real tables
+(real Superstore retail transactions, 2023–2026) through a fixed prompt
+contract to two models, runs 3 automated checks (no AI judging AI) and 2
+human-judgment checks on each response, and reports a precedence-ordered
+label plus a findings table. See `recipes/HUMAN-CARD.md` for what it can
+and can't verify, and `PROJECT-FILM-BRIEF.md` for the full plan and honest
+history.
+
+## How to run it
+
+```bash
+cd fall-2026/meghana-t/final-project
+
+# Prove the checkers themselves are correct (no model call, fully offline):
+python3 scripts/automated_checks.py
+python3 scripts/derive_label.py
+python3 scripts/findings_report.py
+python3 scripts/check_real_response.py
+python3 scripts/real_findings_so_far.py
+cd scripts && python3 full_pipeline_dryrun.py && cd ..
+
+# Ethics gate (privacy + honesty) — must pass before any new real data lands:
+python3 scripts/ethics_gate.py
+
+# A real model call, via claude -p — needs claude -p logged in (no API key set):
+cd scripts && python3 run_claude_pilot.py
+```
+
+Every script above except the last one runs fully offline, deterministically,
+on the data already committed in `data/`. See `recipes/HUMAN-CARD.md` for the
+annotated version of each command, and `recipes/AI-INSTRUCTIONS.md` for the
+nine-section AI-facing instructions.
+
+## How it was validated
+
+- **The checkers validate themselves.** `automated_checks.py` and
+  `derive_label.py` each carry their own `__main__` self-tests — including a
+  named edge case from the Methods appendix (an empty `claimed_driver` must
+  score as "Wrong driver," not "Contract violation") — and both must pass
+  before any real model response is labeled. `ethics_gate.py` re-derives
+  every count this project claims (18 tables, 1 small-base table, 6 of 36
+  generations run) directly from the committed data files, and re-runs
+  `real_findings_so_far.py` into a clean temp directory to prove
+  `reports/pilot_findings.json` matches the stored script's output exactly —
+  i.e., it was not hand-edited.
+- **Negative-tested, not just positive-tested.** Before trusting the ethics
+  gate, I hand-tampered one real label in `pilot_findings.json`
+  (`Contract violation` → `Correct`) and confirmed the gate catches it and
+  exits 1 with a real diff — see `RUN_LOG.md`'s 2026-12-13 entries.
+- **A real 6-generation pilot already produced a genuine, checkable
+  finding**, not a placeholder: Claude's 3 responses all named the correct
+  driver and percentage, but all 3 cited *derived* figures (sums/deltas)
+  rather than raw table cells, failing this project's strict
+  citation-grounding check in all 3 cases. Gemini's 3 responses cited raw
+  cells correctly in 2 of 3, and in the third (the one small-base table)
+  omitted a caveat about the small base. See `reports/pilot_findings.json`
+  for the exact labeled results and `reports/VERIFIED-VS-INFERRED.md` for
+  which part of that is a script output versus a human judgment call.
+- **What hasn't been validated yet, said plainly**: only 6 of a planned 36
+  generations have run; the blinded, 7-day-gap re-labeling pass that would
+  produce a real Cohen's kappa hasn't happened; and the Gemini side still
+  has no scripted calling path (it was run by hand in Google AI Studio's
+  Playground, disclosed in `FRICTIONAL.md`'s Nov 23 entry).
+
+## Why these decisions
+
+- **Direct recomputation over an LLM-as-judge.** InsightBench and InsightEval
+  (the closest prior work) both score generated insights by having another
+  LLM judge semantic similarity to a ground-truth sentence. This project
+  checks 3 of 5 error categories by recomputing directly from the table's
+  own rows instead, and measures its own human reliability on the 2
+  categories that do require judgment — the thing that's verifiable by
+  someone who isn't an AI at all.
+- **Gemini instead of GPT-6.1 Terra**, and **manual Gemini calls instead of
+  a scripted API path**, both logged with the real evidence behind them in
+  `FRICTIONAL.md` — a funding/account constraint, not a methodology
+  preference.
+- **`claude -p` instead of a direct Anthropic API key**, per the course's
+  no-API-key rule — `scripts/run_claude_pilot.py` actively refuses to run
+  if it detects `ANTHROPIC_API_KEY` in the environment, rather than silently
+  allowing a key to work if one happened to be set.
+- **Real data over synthetic, even though it weakens one check.** Switching
+  to the real Superstore dataset (per TA guidance) left only 1 of 18 tables
+  with a naturally occurring small-base effect, instead of the 6 that had
+  been deliberately planted in the earlier synthetic version — too few for
+  a real Cohen's kappa on that one check. Reported as a single case
+  observation instead of inflating the sample artificially; see
+  `FRICTIONAL.md`'s Nov 23 entry.
+
+## Links
+
+- Repository: https://github.com/meghana-thota01/info7375-fall2026
+- Branch: `contrib/meghana-t-ai-insight-benchmark`
+- PR: *(added once opened)*
+- Final commit: *(added at submission)*
+- Portfolio piece: *(added once written)*
+- Explainer video: *(added once recorded)*
