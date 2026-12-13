@@ -1,0 +1,132 @@
+# FRICTIONAL.md — AI Dashboard Insight Benchmark (Final Project)
+
+Dated, real entries only. A disclosed mistake stays in this log; it is not
+deleted or smoothed over once fixed.
+
+## Nov 22, 2026 — Model superseded, switched before building anything
+
+While checking resource access for the project film (per the professor's "do
+you have what you need" requirement), found that GPT-5.6 Terra — the model
+named in the original pitch — had been superseded by GPT-6.1 Terra, released
+Oct 26, 2026. Verified this directly: OpenAI's own announcement (multiple
+locale versions) and independent press coverage (BleepingComputer, The
+Register) confirm GPT-6.1 Terra replaces GPT-5.6 Terra in OpenAI's lineup,
+with better benchmark scores on software engineering and visual reasoning,
+and roughly 50% lower pricing. Also directly confirmed GPT-5.6 Terra (plain,
+non-Pro tier) is absent from at least one major model-aggregator's current
+listings, while GPT-6.1 Terra is present and self-serve accessible.
+
+Switched the benchmark's second model from GPT-5.6 Terra to GPT-6.1 Terra
+rather than build a comparison against an already-outdated model. This is a
+deliberate change, not a correction of an error — GPT-5.6 Terra was
+accurately the current model when the original pitch was written.
+
+## Nov 23, 2026 — Second model switched again, and first real execution achieved
+
+After confirming GPT-6.1 Terra requires real payment on three separate
+platforms (OpenAI direct, AIML API, OpenRouter), and that Claude Sonnet
+5.5's free credit is blocked behind a mandatory billing-setup step on
+Anthropic's own platform, checked Google's Gemini API as a third option.
+Confirmed directly: Gemini's free tier (`gemini-flash-latest`) requires no
+payment and no billing setup — verified by generating a real key and
+getting real output. Switched the benchmark's second model from GPT-6.1
+Terra to Gemini for this reason.
+
+The direct API endpoint was hitting genuine "high demand" 503 errors across
+three different model names tried — a real, temporary platform congestion
+issue, not a key or billing problem (the same key worked immediately through
+Google AI Studio's web Playground). Used the Playground manually — pasting
+the real prompt from `prompt_contract.py`, copying the real response back —
+to get real model output despite the API congestion.
+
+Ran 3 real generations through the complete, actual pipeline, checked
+against real ground truth from the real Superstore data (see
+`reports/pilot_findings.json` for the exact labeled results). Claude's side
+was then run manually too, via claude.ai, in a fresh conversation with no
+prior knowledge of the ground truth. This produced a genuine 3-vs-3 real
+comparison, written up in full in `PROJECT-FILM-BRIEF.md`.
+
+**Honest note on the small-base judgment call:** for the one subjective
+judgment in this batch, I asked Claude's opinion rather than deciding
+independently first. Flagging this: this one call was AI-assisted, not
+independently human-judged — worth being explicit about in a project whose
+whole premise is testing reliable *human* judgment. Carried forward into
+`recipes/VERIFIED-VS-INFERRED.md`'s labeling of that field.
+
+**Honest note on blinding:** this initial batch of 6 real generations was
+**not blinded** — I went to each model's interface separately and knew
+which response came from which model while judging it. The actual blinded
+reliability test (re-labeling after a 7-day gap, names hidden) still needs
+to happen on the full 36-generation run. Carried forward into
+`recipes/HUMAN-CARD.md` failure mode #3.
+
+## Nov 23, 2026 — Switched from synthetic to real data, per TA guidance
+
+TA suggested using a found dataset rather than synthetic data with planted
+ground truth. Switched to the Superstore Sales dataset (Tableau's official
+public sample data) — real retail transactions, 2023–2026. Extracted 18
+real tables, ground truth DISCOVERED from real historical numbers rather
+than planted by construction. Re-verified all 18 independently (recomputing
+true driver and true percentage from raw rows alone) — all 18 pass.
+
+Honest consequence: only 1 of the 18 tables has a naturally occurring
+small-base effect, versus the 6 that had been deliberately planted in the
+earlier synthetic version. This meaningfully weakens the reliability
+statistic for that one judgment call (2 items total across both models is
+too few for a real Cohen's kappa). Reporting this honestly as a single case
+observation instead of a reliability statistic, rather than force more
+small-base cases artificially.
+
+## Dec 13, 2026 — Final-project assignment received; restructured for it
+
+Received the real 250-point Final Project assignment (vs. the earlier
+25-point progress-report film). Per the assignment's own rule ("your final
+project is the one you pitched"), kept the AI Dashboard Insight Benchmark as
+the project rather than starting over, and began closing the real gaps
+between what existed (a working 6-generation pilot, a prompt contract, 3
+automated checks, a label-derivation module, a findings aggregator — all
+self-testing) and what this assignment actually requires.
+
+Work done today, each as its own real commit on branch
+`contrib/meghana-t-ai-insight-benchmark`:
+
+1. **Restructured** `project-benchmark/` into `final-project/{scripts,data,reports,recipes}`,
+   matching the assignment's suggested layout. Re-ran every moved script's
+   self-test from its new location before committing — all pass unchanged.
+2. **Removed the API-key code path entirely.** The old
+   `run_real_generations_claude_only.py` read `ANTHROPIC_API_KEY` and called
+   `api.anthropic.com` directly (and, per `reports/claude_api_attempt_log.json`,
+   never actually succeeded — both attempts logged a real `400 Client Error`,
+   since no funded key existed). Rewrote it as `scripts/run_claude_pilot.py`:
+   calls `claude -p` as a subprocess instead, refuses to run if
+   `ANTHROPIC_API_KEY` is set in the shell (so it can't silently prefer a key
+   over a Northeastern login), and is the only sanctioned model-calling path
+   going forward, per the course's no-API-key rule.
+3. **Wrote the two-customer pair**: `recipes/AI-INSTRUCTIONS.md` (9 sections)
+   and `recipes/HUMAN-CARD.md` (6 named failure modes, including the real
+   contract-violation pattern Claude's pilot already produced, and the
+   blinding gap disclosed above).
+4. **Wrote `reports/VERIFIED-VS-INFERRED.md`**, the full boundary table for
+   every field this project emits. While writing it, re-verified the
+   brief's "10,194 real retail transactions" claim directly against the
+   committed `data/sample_-_superstore.xlsx` (10,195 rows including header
+   in the `Orders` sheet) rather than leaving it as an unchecked external
+   claim — it holds exactly.
+5. **Wrote and ran `scripts/ethics_gate.py`** (privacy + honesty). Privacy:
+   scans every tracked file under `final-project/` for real secret patterns;
+   none found. Honesty: re-derives the 18-table and 6-generation counts from
+   the committed data files, and re-runs `real_findings_so_far.py` into a
+   clean temp directory to prove `reports/pilot_findings.json` matches
+   exactly what the stored script produces — i.e., it has not been
+   hand-edited. **Negative-tested before trusting it**: hand-changed one
+   real entry's label (`Contract violation` → `Correct`) and confirmed the
+   gate catches it and exits 1 with a real diff; restored the true value and
+   confirmed it passes again. Real output committed at
+   `reports/ethics_gate_output.txt`.
+
+Still open (see `RUN_LOG.md` and the task list): the honest run (real
+`claude -p` terminal output, a plausibility audit, a deliberate break
+attempt, a metric readout, a "what the machine could not know" account) —
+this needs to happen on a machine actually logged into Claude Code with the
+Northeastern account, which this session does not have. Flagged to
+Meghana to run and paste back real output, rather than simulated here.
