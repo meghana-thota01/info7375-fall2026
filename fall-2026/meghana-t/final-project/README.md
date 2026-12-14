@@ -99,7 +99,7 @@ nine-section AI-facing instructions.
 
 - Repository: https://github.com/meghana-thota01/info7375-fall2026
 - Branch: `contrib/meghana-t-ai-insight-benchmark`
-- PR: *(added once opened)*
-- Final commit: *(added at submission)*
+- PR: https://github.com/meghana-thota01/info7375-fall2026/pull/1
+- Final commit: *(update to the last commit hash at actual submission)*
 - Portfolio piece: *(added once written)*
 - Explainer video: *(added once recorded)*
