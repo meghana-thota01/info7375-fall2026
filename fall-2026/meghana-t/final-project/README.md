@@ -43,7 +43,7 @@ nine-section AI-facing instructions.
   named edge case from the Methods appendix (an empty `claimed_driver` must
   score as "Wrong driver," not "Contract violation") — and both must pass
   before any real model response is labeled. `ethics_gate.py` re-derives
-  every count this project claims (18 tables, 1 small-base table, 6 of 36
+  every count this project claims (18 tables, 1 small-base table, 8 of 36
   generations run) directly from the committed data files, and re-runs
   `real_findings_so_far.py` into a clean temp directory to prove
   `reports/pilot_findings.json` matches the stored script's output exactly —
@@ -52,16 +52,19 @@ nine-section AI-facing instructions.
   gate, I hand-tampered one real label in `pilot_findings.json`
   (`Contract violation` → `Correct`) and confirmed the gate catches it and
   exits 1 with a real diff — see `RUN_LOG.md`'s 2026-12-13 entries.
-- **A real 6-generation pilot already produced a genuine, checkable
-  finding**, not a placeholder: Claude's 3 responses all named the correct
-  driver and percentage, but all 3 cited *derived* figures (sums/deltas)
-  rather than raw table cells, failing this project's strict
-  citation-grounding check in all 3 cases. Gemini's 3 responses cited raw
-  cells correctly in 2 of 3, and in the third (the one small-base table)
-  omitted a caveat about the small base. See `reports/pilot_findings.json`
-  for the exact labeled results and `reports/VERIFIED-VS-INFERRED.md` for
-  which part of that is a script output versus a human judgment call.
-- **What hasn't been validated yet, said plainly**: only 6 of a planned 36
+- **A real pilot already produced a genuine, checkable finding**, not a
+  placeholder: Claude's first 3 manual responses (via claude.ai) all named
+  the correct driver and percentage, but all 3 cited *derived* figures
+  (sums/deltas) rather than raw table cells, failing this project's strict
+  citation-grounding check in all 3 cases. A follow-up 2 scripted responses
+  via `claude -p` (the sanctioned no-API-key path) reproduced the exact
+  same pattern — 5 of 5 real Claude generations so far are a citation
+  Contract violation. Gemini's 3 manual responses cited raw cells correctly
+  in 2 of 3, and in the third (the one small-base table) omitted a caveat
+  about the small base. See `reports/pilot_findings.json` for the exact
+  labeled results and `reports/VERIFIED-VS-INFERRED.md` for which part of
+  that is a script output versus a human judgment call.
+- **What hasn't been validated yet, said plainly**: only 8 of a planned 36
   generations have run; the blinded, 7-day-gap re-labeling pass that would
   produce a real Cohen's kappa hasn't happened; and the Gemini side still
   has no scripted calling path (it was run by hand in Google AI Studio's

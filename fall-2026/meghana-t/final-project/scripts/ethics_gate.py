@@ -137,10 +137,10 @@ def run_honesty_check():
 
     with open(REPORTS / "pilot_findings.json") as f:
         pilot = json.load(f)
-    if len(pilot) == 6:
-        ok("reports/pilot_findings.json has exactly 6 entries, matching the '6 of 36' claim everywhere else.")
+    if len(pilot) == 8:
+        ok("reports/pilot_findings.json has exactly 8 entries, matching the '8 of 36' claim everywhere else.")
     else:
-        fail("honesty", f"reports/pilot_findings.json has {len(pilot)} entries, not the 6 claimed elsewhere — update every file that quotes this count.")
+        fail("honesty", f"reports/pilot_findings.json has {len(pilot)} entries, not the 8 claimed elsewhere — update every file that quotes this count.")
 
     # B2 — the committed pilot_findings.json is not hand-edited: re-running
     # the stored, deterministic script that derives it reproduces it exactly.

@@ -77,10 +77,10 @@ cd .. && python3 scripts/ethics_gate.py
 ## What it produces
 
 - `reports/pilot_findings.json` — per-response labels + per-check results
-  for every real generation run so far (6 of a planned 36, as of this
+  for every real generation run so far (8 of a planned 36, as of this
   writing — partial, not final).
-- `reports/claude_pilot_log.json` / a Gemini-side log you create by hand —
-  the raw model responses behind those labels.
+- `reports/claude_pilot_log.json` (real `claude -p` runs) / a Gemini-side
+  log you create by hand — the raw model responses behind those labels.
 - `reports/VERIFIED-VS-INFERRED.md` — which number is a record vs. a
   judgment, for every field this project reports.
 - `reports/ethics_gate_output.txt` — the gate's real pass/fail output.
@@ -92,21 +92,25 @@ cd .. && python3 scripts/ethics_gate.py
 1. **Contract-violation drift** — a model can satisfy the prompt's intent
    (right driver, right number) while still failing the strict
    citation-grounding rule by citing a *derived* figure (a sum or delta)
-   instead of a raw table cell. This already happened: Claude's 3-response
-   pilot was labeled Contract violation in all 3 cases for exactly this
-   reason, despite naming the correct driver and percentage every time. A
-   reader skimming only the final label, not the per-check breakdown, would
-   wrongly conclude Claude "got everything wrong."
+   instead of a raw table cell. This already happened, twice: Claude's
+   first 3 manual responses were labeled Contract violation in all 3 cases
+   for exactly this reason, and a later, independent batch of 2 scripted
+   `claude -p` responses reproduced the identical pattern — 5 of 5 real
+   Claude generations so far. A reader skimming only the final label, not
+   the per-check breakdown, would wrongly conclude Claude "got everything
+   wrong," when it named the correct driver and percentage every time.
 2. **Label drift under partial runs** — `pilot_findings.json` currently holds
-   6 of a planned 36 generations. Treating its counts as the final rate
-   (e.g., "Claude fails 100% of the time") rather than a 6-item pilot is a
+   8 of a planned 36 generations. Treating its counts as the final rate
+   (e.g., "Claude fails 100% of the time") rather than an 8-item pilot is a
    real misreading risk this card exists to head off.
 3. **Blinding gap** — the current pilot was judged un-blinded (the judge knew
    which response came from which model while labeling it), disclosed in
    `PROJECT-FILM-BRIEF.md`. Any report built on this batch should carry that
    caveat forward, not drop it.
-4. **Asymmetric tooling bias** — Claude's side is scripted and reproducible
-   (`run_claude_pilot.py`); Gemini's side is manual, copy-pasted by a human.
+4. **Asymmetric tooling bias** — as of this writing, Claude's side is
+   partly scripted and reproducible (2 of 5 responses via
+   `run_claude_pilot.py`, 3 manual via claude.ai); Gemini's side is still
+   entirely manual, copy-pasted by a human, with no scripted path at all.
    A difference in results could partly reflect this asymmetry (e.g. a typo
    in manual copy-paste) rather than a true model difference, until a
    Gemini-side script exists.

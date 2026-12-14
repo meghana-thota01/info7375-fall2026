@@ -15,7 +15,7 @@ Studio — see §3 for why that one isn't scripted), runs 3 automated checks and
 label per response plus a findings table. You are either extending this
 pipeline, running it, or auditing it — in all three cases, treat every number
 it has already produced as real unless `VERIFIED-VS-INFERRED.md` labels it a
-judgment call, and never silently round a partial run (6 of 36 generations
+judgment call, and never silently round a partial run (8 of 36 generations
 done, as of this writing) up to "complete."
 
 ## 2. Required reads

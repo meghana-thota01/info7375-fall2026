@@ -156,3 +156,38 @@ This is logged rather than quietly fixed because it's a real instance of
 hides" — every self-test had passed in the original sandbox precisely
 because I happened to always run them the same way. Running the same code
 on a different machine, the ordinary way a reader would, is what caught it.
+
+## Dec 14, 2026 — First real scripted `claude -p` run, and a second data bug caught
+
+Ran `scripts/run_claude_pilot.py` for real on my Mac, logged into Claude
+Code under my Northeastern account (`thota.meg@northeastern.edu`), no
+`ANTHROPIC_API_KEY` set. 2 real, live `claude -p` calls, against
+`region_01` and `region_02`. Full terminal output is in `RUN_LOG.md`.
+
+Both responses named the correct driver and percentage. Both cited derived
+figures (sums/deltas like `-32485.86`, `10336.67`) instead of only raw
+table cells, so both failed the citation check — the exact same failure
+mode the earlier manual pilot found, now reproduced independently through
+the scripted, no-API-key path. I judged the 2 required human calls myself
+(correct driver: yes both times; small-base caveat on `region_02`: not
+present), read out to me in plain language and confirmed yes/yes/yes.
+
+**A second, pre-existing bug surfaced while folding this in.** The
+original `region_02` entry (from the Nov 23 manual Claude batch) had been
+recorded with `q2_small_base_caveat=None` — but `region_02` *is* the one
+real small-base table, so `None` (meaning "not applicable") was simply
+wrong; it should have been a real True/False human judgment. It didn't
+change that response's final label (it was already "Contract violation" on
+the citation check, which outranks the small-base check in the precedence
+order), but it meant the per-check prevalence numbers for
+`small_base_caveat_present` were silently missing one case they should have
+counted. Fixed by re-reading that response's actual text (it never mentions
+the small base, same as the new one) and recording `False`, not `None`.
+
+Updated every place in the repo that quoted "6 of 36" to "8 of 36"
+(`README.md`, `recipes/AI-INSTRUCTIONS.md`, `recipes/HUMAN-CARD.md`,
+`reports/VERIFIED-VS-INFERRED.md`, `scripts/ethics_gate.py`'s own count
+check) rather than leaving some of them stale. Re-ran `ethics_gate.py`
+after all of this — still PASS, and its honesty check (re-running
+`real_findings_so_far.py` into a clean temp dir and diffing) now covers all
+8 entries, not just the original 6.

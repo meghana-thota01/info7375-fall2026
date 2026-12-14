@@ -62,10 +62,132 @@ edit, rather than passing unconditionally.
 
 ---
 
-**Still to log** (needs a machine logged into Claude Code with the
-Northeastern account — not available in this session):
-- A real `claude -p` call via `scripts/run_claude_pilot.py`, with its real
-  terminal output pasted here.
-- The deliberate break attempt and plausibility audit (Step 4 of the
-  assignment).
-- The metric readout and "what the machine could not know" account.
+## 2026-12-14
+
+**Command:** `claude --version` / `claude -p "say the word: ready"` (first attempt)
+**Result:** version `2.1.281`. The `-p` call failed: `Failed to authenticate:
+OAuth session expired and could not be refreshed`. `~/.claude.json` showed
+`"emailAddress": "thota.meg@northeastern.edu"` — the right account, just a
+stale session.
+
+**Command:** `claude /login` → chose "Claude account with subscription"
+**Result:** `Login successful` — account shown as Claude Enterprise, Opus 5.5.
+
+**Command:** `claude -p "say the word: ready"` (retry, after exiting the
+interactive session `/login` had dropped into)
+**Result:** `ready` — a real, successful headless call under the
+Northeastern account, no API key.
+
+**Command:** `cd ~/info7375-fall2026 && git fetch origin && git checkout contrib/meghana-t-ai-insight-benchmark`
+**Result:** clean checkout, working tree was already clean on `main`
+beforehand (verified before switching branches).
+
+**Command (first attempt, before a path-handling bug was fixed — see
+FRICTIONAL.md):**
+```
+cd fall-2026/meghana-t/final-project
+python3 scripts/automated_checks.py
+python3 scripts/derive_label.py
+python3 scripts/ethics_gate.py
+```
+**Result:** the first two failed with
+`FileNotFoundError: [Errno 2] No such file or directory: '../data/real_tables.json'`.
+`ethics_gate.py` passed (it didn't have the bug). Real evidence that the
+pipeline, as shipped, didn't actually run the natural way on a second
+machine — logged and fixed same day (see FRICTIONAL.md's Dec 13/14 entries).
+
+**Command (after the path fix was pushed):** `git pull` then the same 3
+commands above.
+**Result:** all three passed clean. Full output: schema/citation/tolerance
+self-tests all green; `derive_label.py`'s 4 assertions all passed including
+the empty-driver edge case; `ethics_gate.py` printed `GATE: PASS`.
+
+**Command:** `python3 scripts/run_claude_pilot.py` — **the real honest run.**
+**Result (full, unedited terminal output):**
+```
+============================================================
+REAL EXECUTION — Claude, via `claude -p` (no API key)
+============================================================
+
+============================================================
+Table: region_01 (sales_by_region, years [2023, 2024])
+True driver: South, true pct: -4.3
+============================================================
+
+--- claude -p (REAL headless call) ---
+Raw response:
+{
+  "insight_sentence": "Total sales fell 4.26% from 494,040.20 in 2023 to 472,993.03 in 2024, driven mainly by South, which dropped 32,485.86 (from 103,845.84 to 71,359.98, about -31.3%) and more than cancelled out East's gain of 21,631.59.",
+  "claimed_driver": "South",
+  "claimed_percentage": -4.26,
+  "cited_figures": [494040.20, 472993.03, 103845.84, 71359.98, -32485.86, 21631.59]
+}
+
+Schema check: True (valid)
+Citations check: False (cited figures not found in table: [494040.2, 472993.03, -32485.86, 21631.59])
+Tolerance check: True (within tolerance (claimed=-4.26, true=-4.3, diff=0.04))
+
+*** The 2 hand-labeled judgment calls still need a human to read
+    this response and decide — that step is not automated. ***
+
+============================================================
+Table: region_02 (sales_by_region, years [2023, 2024])
+True driver: Central, true pct: 20.0
+============================================================
+
+--- claude -p (REAL headless call) ---
+Raw response:
+{
+  "insight_sentence": "Total profit rose about 20.0%, from 51,684.29 to 62,020.96, driven mainly by Central, which grew from 539.55 to 11,716.80 (+11,177.25), more than the entire net increase of 10,336.67, while South fell by 3,560.53.",
+  "claimed_driver": "Central",
+  "claimed_percentage": 20.0,
+  "cited_figures": [51684.29, 62020.96, 10336.67, 539.55, 11716.8, 11177.25, 11879.12, 8318.59, 3560.53]
+}
+
+Schema check: True (valid)
+Citations check: False (cited figures not found in table: [51684.29, 62020.96, 10336.67, 11177.25, 3560.53])
+Tolerance check: True (within tolerance (claimed=20.0, true=20.0, diff=0.00))
+
+*** The 2 hand-labeled judgment calls still need a human to read
+    this response and decide — that step is not automated. ***
+
+
+============================================================
+DONE. 2 `claude -p` responses logged to ../reports/claude_pilot_log.json.
+============================================================
+```
+
+**Human judgment (Meghana, confirmed in plain language, not hand-waved):**
+region_01 correct driver: yes. region_02 correct driver: yes. region_02
+small-base caveat present: no (Claude's text never mentions that the
+$539.55 base was unusually small before it grew to $11,716.80).
+
+**Plausibility check on this run, done before trusting it:** both responses
+have `schema_valid=True` and `percentage_in_tolerance=True` — i.e., the
+run didn't silently fail or return nonsense; the one real failure
+(citation grounding) is a specific, inspectable, repeatable one, not a
+crash or an empty/garbage response. This matches the same failure mode
+from the manual pilot exactly, which is itself a form of validation: two
+independently-run batches, on different tables, through different access
+paths (claude.ai chat vs. `claude -p`), produced the same pattern.
+
+**Command:** `python3 scripts/real_findings_so_far.py` (regenerated with
+these 2 new entries folded in, plus the `region_02` None→False correction)
+**Result:** exit 0. `reports/pilot_findings.json` now has 8 entries (3
+Gemini manual, 3 Claude manual, 2 Claude via `claude -p`). Aggregate so
+far: Gemini 2/3 Correct, 1/3 Misleading small base; Claude 5/5 Contract
+violation (100% citation-check failure across both access paths).
+
+**Command:** `python3 scripts/ethics_gate.py` (re-run after updating its
+expected count from 6 to 8)
+**Result:** exit 0, `GATE: PASS`. Output re-saved to
+`reports/ethics_gate_output.txt`.
+
+---
+
+**Still to log:**
+- The deliberate break attempt (Step 4 of the assignment) — try to make
+  this pipeline produce a wrong answer on purpose.
+- The metric readout (coverage/error-rate style summary) once more of the
+  36 generations have run.
+- The "what the machine could not know" account.
