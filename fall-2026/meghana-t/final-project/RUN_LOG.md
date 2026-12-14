@@ -183,11 +183,46 @@ expected count from 6 to 8)
 **Result:** exit 0, `GATE: PASS`. Output re-saved to
 `reports/ethics_gate_output.txt`.
 
+**Command (deliberate break attempt — full writeup in `reports/BREAK-ATTEMPT.md`):**
+```python
+check_cited_figures_exist({..., "claimed_driver": "South",
+  "cited_figures": [<East's real sales numbers>]}, region_01_table)
+```
+**Result:** `(True, "all cited figures verified in table")` — passed, even
+though the cited numbers belong to the wrong region entirely. Real gap:
+disclosed, not fixed (needs row-level citation matching).
+
+**Command:**
+```python
+check_cited_figures_exist({..., "cited_figures": [71360]}, region_01_table)
+# real table value is 71359.98
+```
+**Result:** `(False, "cited figures not found in table: [71360]")` — a
+false fail on a rounded-for-readability real number. Real gap: disclosed,
+not fixed.
+
+**Command:**
+```python
+check_cited_figures_exist({..., "cited_figures": []}, region_01_table)
+```
+**Result (before fix):** `(True, "all cited figures verified in table")` —
+a response citing literally nothing passed as "grounded." **Fixed**: added
+an explicit empty-list check in `scripts/automated_checks.py`.
+
+**Command (after the fix):**
+```
+python3 scripts/automated_checks.py   # self-test
+python3 scripts/derive_label.py       # self-test
+python3 scripts/real_findings_so_far.py   # re-derive all 8 real entries
+python3 scripts/ethics_gate.py
+```
+**Result:** all exit 0. Re-derived findings table identical to before the
+fix (no existing real label changed — every real response so far cited at
+least one figure, so only the exploit case was affected). `GATE: PASS`.
+
 ---
 
-**Still to log:**
-- The deliberate break attempt (Step 4 of the assignment) — try to make
-  this pipeline produce a wrong answer on purpose.
-- The metric readout (coverage/error-rate style summary) once more of the
-  36 generations have run.
-- The "what the machine could not know" account.
+**Remaining for the next session:**
+- Run the rest of the 36 planned generations (28 left).
+- The blinded, 7-day-gap re-labeling pass for a real Cohen's kappa.
+- A scripted (non-manual) Gemini calling path.

@@ -23,13 +23,23 @@ def check_schema_valid(response):
     return True, "valid"
 
 def check_cited_figures_exist(response, table):
-    """Check 2: every cited figure actually appears in the table."""
+    """Check 2: every cited figure actually appears in the table, and at
+    least one figure was actually cited.
+
+    Fixed 2026-12-14 after a deliberate break attempt (see RUN_LOG.md):
+    an empty cited_figures list used to pass this check vacuously -- `all(x
+    in table for x in [])` is trivially true for zero citations, so a
+    response that cited NOTHING was wrongly treated as grounded. An insight
+    with no citations at all is the opposite of grounded.
+    """
     all_table_numbers = set()
     for row in table["rows"]:
         for col in table["columns"][1:]:  # skip the dimension column
             all_table_numbers.add(row[col])
 
     cited = response.get("cited_figures", [])
+    if not cited:
+        return False, "no figures cited at all"
     missing = [f for f in cited if f not in all_table_numbers]
     if missing:
         return False, f"cited figures not found in table: {missing}"

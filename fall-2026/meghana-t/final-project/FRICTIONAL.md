@@ -191,3 +191,31 @@ check) rather than leaving some of them stale. Re-ran `ethics_gate.py`
 after all of this — still PASS, and its honesty check (re-running
 `real_findings_so_far.py` into a clean temp dir and diffing) now covers all
 8 entries, not just the original 6.
+
+## Dec 14, 2026 — Deliberate break attempt, and a third real bug found and fixed
+
+Tried, on purpose, to make `scripts/automated_checks.py` produce a wrong
+verdict. Three real attempts, full writeup in `reports/BREAK-ATTEMPT.md`:
+
+1. Citing **real** numbers from the wrong row (East's, while claiming
+   South is the driver) — the citation check passed it anyway. **Real
+   limitation, disclosed, not fixed**: the check verifies a number exists
+   somewhere in the table, not that it's relevant to the specific claim.
+   Fixing this properly needs row-level citation matching, a bigger change
+   than there's time to do safely right now.
+2. Citing a **rounded** real number (`71360` instead of `71359.98`) —
+   the citation check wrongly failed it. **Real limitation, disclosed, not
+   fixed**: no tolerance for reasonable rounding. This may explain part of
+   why Claude keeps failing this check — it tends to round numbers in
+   prose.
+3. Citing **nothing at all** (`cited_figures: []`) — the citation check
+   passed it, since "every figure in an empty list is in the table" is
+   vacuously true. **Fixed**: the check now explicitly rejects an empty
+   citation list. Re-ran every self-test and re-derived all 8 real pilot
+   entries after the fix — no existing real label changed, confirming the
+   fix closes a real gap without disturbing anything already recorded.
+
+Wrote `reports/METRIC-READOUT.md` (the real per-model and per-check counts,
+labeled as an 8/36 pilot, not a result) and
+`reports/WHAT-THE-MACHINE-COULD-NOT-KNOW.md` (what the automated checks,
+the human judgment calls, and the project as a whole cannot verify).
