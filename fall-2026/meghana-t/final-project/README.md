@@ -101,5 +101,5 @@ nine-section AI-facing instructions.
 - Branch: `contrib/meghana-t-ai-insight-benchmark`
 - PR: https://github.com/meghana-thota01/info7375-fall2026/pull/1
 - Final commit: *(update to the last commit hash at actual submission)*
-- Portfolio piece: *(added once written)*
+- Portfolio piece: https://claude.ai/artifact/74Q3ZtDsJcgD4dzFVytWuA
 - Explainer video: *(added once recorded)*
