@@ -18,7 +18,9 @@ def check_schema_valid(response):
     for field, expected_type in required.items():
         if field not in response:
             return False, f"missing field: {field}"
-        if not isinstance(response[field], expected_type):
+        # bool is a subclass of int in Python, so `True` would otherwise pass as
+        # a percentage. Found by scripts/plausibility_audit.py on 2026-12-17.
+        if isinstance(response[field], bool) or not isinstance(response[field], expected_type):
             return False, f"wrong type for {field}: expected {expected_type}, got {type(response[field])}"
     return True, "valid"
 
