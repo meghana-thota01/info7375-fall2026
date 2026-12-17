@@ -147,5 +147,6 @@ and keeps its own terms.
 - Branch: `contrib/meghana-t-ai-insight-benchmark`
 - PR: https://github.com/meghana-thota01/info7375-fall2026/pull/1
 - Final commit: *(update to the last commit hash at actual submission)*
-- Portfolio piece: https://claude.ai/artifact/74Q3ZtDsJcgD4dzFVytWuA
+- Portfolio piece (public, opens for anyone): [PORTFOLIO.md](PORTFOLIO.md)
+- Portfolio piece (editable copy, Northeastern accounts only): https://claude.ai/artifact/74Q3ZtDsJcgD4dzFVytWuA
 - Explainer video: *(added once recorded)*

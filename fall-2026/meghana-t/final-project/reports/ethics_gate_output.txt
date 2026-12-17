@@ -1,7 +1,7 @@
 ETHICS GATE — privacy + honesty
 
 === PART A: PRIVACY ===
-  [ok]   32 tracked files found under final-project/ to scan.
+  [ok]   33 tracked files found under final-project/ to scan.
   [ok]   No real API keys, private-key blocks, or hardcoded key assignments found in tracked files.
   [ok]   No personal email addresses in tracked or staged text files.
   [ok]   No data/private/ directory present (nothing to leak).
