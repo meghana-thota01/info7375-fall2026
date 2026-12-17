@@ -81,6 +81,39 @@ def call_claude(prompt, model=None, timeout_s=90):
     return result.stdout.strip()
 
 
+def format_run_log_entry(results_log, command, model_label, meta):
+    """The recipe's log template (recipes/insight-benchmark.md, section 8),
+    filled from this run's own results — nothing typed by hand."""
+    ok = [r for r in results_log if "error" not in r and "parse_error" not in r]
+    bad = [r for r in results_log if r not in ok]
+    lines = [
+        "",
+        "---",
+        "",
+        f"## {meta['run_at_utc'][:10]} — claude -p pilot run (written automatically by run_claude_pilot.py)",
+        "- **Recipe:** insight-benchmark",
+        "- **Input:** data/real_tables.json (table ids: " + ", ".join(r["table_id"] for r in results_log) + ")",
+        f"- **Command:** `{command}`",
+        f"- **Model:** {model_label} (claude --version: {meta.get('claude_version') or 'unknown'})",
+        "- **Output:** reports/claude_pilot_log.json (raw responses, parsed responses and the exact prompt sent)",
+        f"- **Worked:** {len(ok)} of {len(results_log)} calls returned a parseable response",
+        "- **Did not work:** " + ("; ".join(f"{r['table_id']}: {r.get('error') or r.get('parse_error')}" for r in bad) or "none"),
+        "- **Evidence:** " + ("; ".join(
+            f"{r['table_id']}: schema={r.get('schema_valid')}, citations={r.get('citations_ok')}, tolerance={r.get('tolerance_ok')}"
+            for r in ok) or "none"),
+        "- **Human labels still needed:** correct_driver for each response; small_base_caveat on small-base tables",
+        "- **Next:** a human reads each raw response and records the 2 judgment labels before any finding is derived",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def append_run_log(path, text):
+    """Append-only: earlier entries are records and are never rewritten."""
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(text)
+
+
 def parse_json_response(raw_text):
     """`claude -p` often wraps JSON in prose or a fenced code block even when
     asked for JSON only — this pulls out the first {...} block rather than
@@ -136,10 +169,11 @@ if __name__ == "__main__":
             if parse_error:
                 print(f"\nPARSE FAILED: {parse_error}")
                 results_log.append({"table_id": table["table_id"], "model_name": MODEL_LABEL, **RUN_META,
-                                     "raw_response": raw, "parse_error": parse_error})
+                                     "prompt": prompt, "raw_response": raw, "parse_error": parse_error})
                 continue
 
             schema_ok, schema_msg = check_schema_valid(parsed)
+            cit_ok = tol_ok = None
             print(f"\nSchema check: {schema_ok} ({schema_msg})")
             if schema_ok:
                 cit_ok, cit_msg = check_cited_figures_exist(parsed, table)
@@ -154,17 +188,17 @@ if __name__ == "__main__":
                 "table_id": table["table_id"], "domain": table["domain"], "model_name": MODEL_LABEL, **RUN_META,
                 "true_driver": table["ground_truth"]["true_driver"],
                 "true_percentage": table["ground_truth"]["true_percentage_change"],
-                "raw_response": raw, "parsed_response": parsed,
-                "schema_valid": schema_ok
+                "prompt": prompt, "raw_response": raw, "parsed_response": parsed,
+                "schema_valid": schema_ok, "citations_ok": cit_ok, "tolerance_ok": tol_ok
             })
         except subprocess.TimeoutExpired:
             print("claude -p TIMED OUT after 90s")
             results_log.append({"table_id": table["table_id"], "model_name": MODEL_LABEL, **RUN_META,
-                                 "error": "timeout"})
+                                 "prompt": prompt, "error": "timeout"})
         except (RuntimeError, FileNotFoundError) as e:
             print(f"claude -p CALL FAILED: {e}")
             results_log.append({"table_id": table["table_id"], "model_name": MODEL_LABEL, **RUN_META,
-                                 "error": str(e)})
+                                 "prompt": prompt, "error": str(e)})
 
     # Append, never overwrite: earlier real runs are records, not scratch.
     log_path = REPORTS_DIR / "claude_pilot_log.json"
@@ -178,6 +212,10 @@ if __name__ == "__main__":
     with open(log_path, "w") as f:
         json.dump(previous + results_log, f, indent=2)
 
+    command = "python3 scripts/run_claude_pilot.py" + (f" --model {args.model}" if args.model else "")
+    append_run_log(HERE.parent / "RUN_LOG.md", format_run_log_entry(results_log, command, MODEL_LABEL, RUN_META))
+    print("RUN_LOG.md: entry appended automatically (recipe log template).")
+
     print(f"\n\n{'='*60}")
-    print(f"DONE. {len(results_log)} `claude -p` responses appended to reports/claude_pilot_log.json (model: {MODEL_LABEL}).")
+    print(f"DONE. {len(results_log)} `claude -p` log entries appended to reports/claude_pilot_log.json (model: {MODEL_LABEL}).")
     print(f"{'='*60}")

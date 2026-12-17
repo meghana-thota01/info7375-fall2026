@@ -1,0 +1,8 @@
+{
+  "image": "python:3.12-slim",
+  "setup": [{"cmd": "python --version", "source": "README.md:16"}],
+  "run": [{"cmd": "python scripts/plausibility_audit.py", "source": "README.md:36"}],
+  "test": [{"cmd": "python -m unittest discover -s tests -v", "source": "README.md:35"}],
+  "timeout_seconds": 600,
+  "network": "none"
+}

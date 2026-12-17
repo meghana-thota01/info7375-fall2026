@@ -1,3 +1,12 @@
+---
+status: RUNNABLE-SAMPLE
+todos_open: 0
+last_gate: 2026-12-17 — offline tests, plausibility audit and ethics gate all pass; see ../RUN_LOG.md
+attestation: ../reports/ATTESTATION.md (human-signed 2026-12-17; 4 of 7 items checked, 3 explained)
+recipe_version: 1.1
+human_card: insight-benchmark.card.md
+---
+
 # AI Instructions — AI Dashboard Insight Benchmark
 
 Read-first order: this file, then `PROJECT-FILM-BRIEF.md` (the project's full
@@ -100,7 +109,7 @@ piece instead of inventing one.
    `claude-code-default-unpinned`, because the script cannot see which model
    Claude Code picked. Output appends to `reports/claude_pilot_log.json`
    with the run time and `claude --version`.
-4. To run a real Gemini generation: follow `recipes/HUMAN-CARD.md` §
+4. To run a real Gemini generation: follow `recipes/insight-benchmark.card.md` §
    "annotated commands" — this step is manual by disclosed design.
 5. For each new real response: run the 3 automated checks, then get the 2
    human judgments (correct driver? small-base caveat, if applicable?), then
@@ -153,6 +162,25 @@ hand-patch the JSON.
   the file it wrote. A run that errored belongs in the log too, with the
   real error.
 
+### Log template
+
+`scripts/run_claude_pilot.py` appends this entry to `../RUN_LOG.md` by itself
+after every real run. For any other real run, append it by hand, the same day:
+
+```markdown
+## YYYY-MM-DD — <what ran>
+- **Recipe:** insight-benchmark
+- **Input:** data/real_tables.json (table ids: ...)
+- **Command:** `...`
+- **Model:** <model passed with --model, or claude-code-default-unpinned>
+- **Output:** reports/... (raw responses incl. the exact prompt sent)
+- **Worked:** ...
+- **Did not work:** ... (errors verbatim)
+- **Evidence:** per-table schema / citations / tolerance results
+- **Human labels still needed:** correct_driver, small_base_caveat (small-base tables)
+- **Next:** ...
+```
+
 ## 9. Stop conditions
 
 Stop and surface the problem to a human instead of proceeding if:
@@ -166,5 +194,5 @@ Stop and surface the problem to a human instead of proceeding if:
   is a raw table cell or a derived value (sum/delta/percent) — this is
   exactly the ambiguity that caused Claude's pilot citations to fail G4;
   don't paper over it by assuming either way.
-- A requested change would make this file and `recipes/HUMAN-CARD.md`
+- A requested change would make this file and `recipes/insight-benchmark.card.md`
   disagree — update both in the same commit, or don't make the change yet.

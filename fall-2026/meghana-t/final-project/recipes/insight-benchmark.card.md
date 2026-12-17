@@ -54,7 +54,7 @@ python3 scripts/automated_checks.py      # runs 3 self-tests, prints results
 python3 scripts/derive_label.py          # runs 4 self-tests incl. the empty-driver edge case
 
 #    Then the full offline test suite and the plausibility audit:
-python3 -m unittest discover -s tests -v   # 14 tests, no model, no login
+python3 -m unittest discover -s tests -v   # tests/test_checks.py: no model, no login
 python3 scripts/plausibility_audit.py      # recomputes 18 answer keys; feeds impossible answers
 
 # 2. See the whole pipeline run end to end with an explicitly labeled

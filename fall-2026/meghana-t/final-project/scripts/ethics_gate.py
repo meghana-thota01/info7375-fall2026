@@ -2,7 +2,7 @@
 The privacy + honesty ethics gate (final-project Step 3). Both parts must
 pass before any new real data from this project is committed. Prints a
 clear PASS/FAIL for each part and exits non-zero if either fails — per
-AI-INSTRUCTIONS.md's stop conditions, a failing gate means the run does
+insight-benchmark.md's stop conditions, a failing gate means the run does
 not happen, not "run anyway and fix later."
 
 Usage:
@@ -159,7 +159,7 @@ def run_honesty_check():
     if n_small_base == 1:
         ok("Exactly 1 table has small_base=true, matching the brief's disclosed 1-of-18 limitation.")
     else:
-        fail("honesty", f"{n_small_base} tables have small_base=true, not the 1 the brief and HUMAN-CARD.md both claim.")
+        fail("honesty", f"{n_small_base} tables have small_base=true, not the 1 the brief and insight-benchmark.card.md both claim.")
 
     with open(REPORTS / "pilot_findings.json") as f:
         pilot = json.load(f)
