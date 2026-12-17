@@ -67,8 +67,8 @@ edit, rather than passing unconditionally.
 **Command:** `claude --version` / `claude -p "say the word: ready"` (first attempt)
 **Result:** version `2.1.281`. The `-p` call failed: `Failed to authenticate:
 OAuth session expired and could not be refreshed`. `~/.claude.json` showed
-`"emailAddress": "thota.meg@northeastern.edu"` — the right account, just a
-stale session.
+the correct Northeastern account (address redacted 2026-12-17: personal
+data) — the right account, just a stale session.
 
 **Command:** `claude /login` → chose "Claude account with subscription"
 **Result:** `Login successful` — account shown as Claude Enterprise, Opus 5.5.
@@ -226,3 +226,254 @@ least one figure, so only the exploit case was affected). `GATE: PASS`.
 - Run the rest of the 36 planned generations (28 left).
 - The blinded, 7-day-gap re-labeling pass for a real Cohen's kappa.
 - A scripted (non-manual) Gemini calling path.
+
+---
+
+## 2026-12-17
+
+**Where these ran:** in Claude's Linux sandbox (Python 3.12.3) on a fresh
+clone of this branch, while preparing today's fixes as a patch. The same
+commands, re-run on my own Mac after applying the patch, are pasted in the
+next entry, unedited.
+
+**Command:** `python3 scripts/plausibility_audit.py` — **before** the fixes
+**Result (exit 1):**
+```
+=== PART 1: ground truth recomputed from raw rows (18 tables) ===
+  [ok  ] all 18 tables: stored % change, driver and totals match a fresh recomputation
+
+=== PART 2: impossible or malformed answers ===
+  [ok  ] a claimed change of +5000% (impossible here)
+         expected: Wrong number
+         observed: Wrong number
+  [FLAG] claimed_percentage = true (a boolean, not a number)
+         expected: schema rejects it -> Contract violation
+         observed: schema=True (valid)
+  [ok  ] claimed_percentage = nan
+         expected: not within tolerance, and never labeled Correct
+         observed: tolerance=False, label=Wrong number
+  [ok  ] claimed_percentage = inf
+         expected: not within tolerance, and never labeled Correct
+         observed: tolerance=False, label=Wrong number
+  [ok  ] claimed_percentage = "-4.3%" (text)
+         expected: schema rejects it
+         observed: schema=False
+  [ok  ] claimed_driver = "Antarctica" (not a row in the table)
+         expected: Wrong driver (relies on the human label; no automated driver check exists)
+         observed: label=Wrong driver; driver in table rows: False
+  [FLAG] human driver label missing (None) on a schema-valid, well-cited answer
+         expected: REJECTED — a missing human judgment must not become 'Correct'
+         observed: Correct
+  [FLAG] small-base table with the small-base label missing (None)
+         expected: REJECTED — the one small-base judgment must be made, not skipped
+         observed: Correct
+  [ok  ] cited figures as text strings instead of numbers
+         expected: Contract violation (not silently accepted)
+         observed: Contract violation
+
+============================================================
+PLAUSIBILITY AUDIT: 3 case(s) FLAGGED — quietly scored instead of rejected:
+  - claimed_percentage = true (a boolean, not a number)
+  - human driver label missing (None) on a schema-valid, well-cited answer
+  - small-base table with the small-base label missing (None)
+============================================================
+```
+
+**Fixes:** `automated_checks.py` now rejects a boolean as a number;
+`derive_label.py` raises `ValueError` when a needed human label is missing
+instead of falling through to "Correct". See FRICTIONAL.md, Dec 17.
+
+**Command:** `python3 scripts/plausibility_audit.py` — **after** the fixes
+**Result (exit 0):**
+```
+=== PART 1: ground truth recomputed from raw rows (18 tables) ===
+  [ok  ] all 18 tables: stored % change, driver and totals match a fresh recomputation
+
+=== PART 2: impossible or malformed answers ===
+  [ok  ] a claimed change of +5000% (impossible here)
+         expected: Wrong number
+         observed: Wrong number
+  [ok  ] claimed_percentage = true (a boolean, not a number)
+         expected: schema rejects it -> Contract violation
+         observed: schema=False (wrong type for claimed_percentage: expected (<class 'int'>, <class 'float'>), got <class 'bool'>)
+  [ok  ] claimed_percentage = nan
+         expected: not within tolerance, and never labeled Correct
+         observed: tolerance=False, label=Wrong number
+  [ok  ] claimed_percentage = inf
+         expected: not within tolerance, and never labeled Correct
+         observed: tolerance=False, label=Wrong number
+  [ok  ] claimed_percentage = "-4.3%" (text)
+         expected: schema rejects it
+         observed: schema=False
+  [ok  ] claimed_driver = "Antarctica" (not a row in the table)
+         expected: Wrong driver (relies on the human label; no automated driver check exists)
+         observed: label=Wrong driver; driver in table rows: False
+  [ok  ] human driver label missing (None) on a schema-valid, well-cited answer
+         expected: REJECTED — a missing human judgment must not become 'Correct'
+         observed: REJECTED (ValueError: human label q1_correct_driver is missing; a person must judge the driver before this response can be labeled)
+  [ok  ] small-base table with the small-base label missing (None)
+         expected: REJECTED — the one small-base judgment must be made, not skipped
+         observed: REJECTED (ValueError: region_02 is a small-base table; human label q2_small_base_caveat must be True or False, not missing)
+  [ok  ] cited figures as text strings instead of numbers
+         expected: Contract violation (not silently accepted)
+         observed: Contract violation
+
+============================================================
+PLAUSIBILITY AUDIT: PASS — every impossible or malformed case was rejected or scored as wrong.
+============================================================
+```
+
+**Command:** `python3 -m unittest discover -s tests` — run against the
+**old** `automated_checks.py` and `derive_label.py`, to prove the tests catch
+the bugs they target
+**Result:**
+```
+FAIL: test_boolean_percentage_rejected (test_checks.TestChecks.test_boolean_percentage_rejected)
+FAIL: test_missing_human_driver_label_is_rejected (test_checks.TestLabels.test_missing_human_driver_label_is_rejected)
+FAIL: test_small_base_label_required_on_small_base_table (test_checks.TestLabels.test_small_base_label_required_on_small_base_table)
+FAIL: test_self_tests_and_audit_exit_zero (test_checks.TestScripts.test_self_tests_and_audit_exit_zero) (script='plausibility_audit.py')
+Ran 14 tests in 0.096s
+FAILED (failures=4)
+```
+Against the fixed code: `Ran 14 tests … OK`.
+
+**Command:** `python3 scripts/real_findings_so_far.py` after the fixes and
+the model relabel, then `git diff --stat reports/pilot_findings.json`
+**Result:** only the 2 `model_name` strings changed
+(`claude-sonnet-5-5-via-claude-p` → `claude-code-default-unpinned`); no
+label, check value or count changed.
+
+**Command:** `python3 scripts/ethics_gate.py` — with the new email check,
+**before** removing the address (value not printed by the gate)
+**Result (exit 1):**
+```
+ETHICS GATE — privacy + honesty
+
+=== PART A: PRIVACY ===
+  [ok]   29 tracked files found under final-project/ to scan.
+  [ok]   No real API keys, private-key blocks, or hardcoded key assignments found in tracked files.
+  [FAIL] FRICTIONAL.md:163: contains a personal email address (value not printed)
+  [FAIL] RUN_LOG.md:70: contains a personal email address (value not printed)
+  [ok]   No data/private/ directory present (nothing to leak).
+  [ok]   .gitignore explicitly excludes data/private/.
+
+=== PART B: HONESTY ===
+  [ok]   data/real_tables.json has exactly 18 tables, matching every 'Methods' claim.
+  [ok]   Exactly 1 table has small_base=true, matching the brief's disclosed 1-of-18 limitation.
+  [ok]   reports/pilot_findings.json has exactly 8 entries, matching the '8 of 36' claim everywhere else.
+  [ok]   reports/pilot_findings.json exactly matches a fresh re-run of real_findings_so_far.py — not hand-edited.
+  [ok]   No overclaiming language ('final results', 'proves that', 'definitively') found in the project brief.
+
+============================================================
+GATE: FAIL (2 issue(s))
+  - [privacy] FRICTIONAL.md:163: contains a personal email address (value not printed)
+  - [privacy] RUN_LOG.md:70: contains a personal email address (value not printed)
+============================================================
+```
+
+**Command:** `python3 scripts/ethics_gate.py` — **after** removing it
+**Result (exit 0):**
+```
+ETHICS GATE — privacy + honesty
+
+=== PART A: PRIVACY ===
+  [ok]   29 tracked files found under final-project/ to scan.
+  [ok]   No real API keys, private-key blocks, or hardcoded key assignments found in tracked files.
+  [ok]   No personal email addresses in tracked or staged text files.
+  [ok]   No data/private/ directory present (nothing to leak).
+  [ok]   .gitignore explicitly excludes data/private/.
+
+=== PART B: HONESTY ===
+  [ok]   data/real_tables.json has exactly 18 tables, matching every 'Methods' claim.
+  [ok]   Exactly 1 table has small_base=true, matching the brief's disclosed 1-of-18 limitation.
+  [ok]   reports/pilot_findings.json has exactly 8 entries, matching the '8 of 36' claim everywhere else.
+  [ok]   reports/pilot_findings.json exactly matches a fresh re-run of real_findings_so_far.py — not hand-edited.
+  [ok]   No overclaiming language ('final results', 'proves that', 'definitively') found in the project brief.
+
+============================================================
+GATE: PASS — privacy clean, honesty checks hold.
+============================================================
+```
+
+---
+
+## 2026-12-17 — re-run on my own Mac after applying the Dec 17 fixes
+
+**Commands:** `python3 -m unittest discover -s tests -v`, `python3 scripts/plausibility_audit.py`, `python3 scripts/ethics_gate.py`
+**Result (full, unedited output):**
+
+```
+test_boolean_percentage_rejected (test_checks.TestChecks.test_boolean_percentage_rejected) ... ok
+test_correct_answer_passes_all_three (test_checks.TestChecks.test_correct_answer_passes_all_three) ... ok
+test_empty_citation_list_fails (test_checks.TestChecks.test_empty_citation_list_fails) ... ok
+test_invented_citation_fails (test_checks.TestChecks.test_invented_citation_fails) ... ok
+test_missing_field_rejected (test_checks.TestChecks.test_missing_field_rejected) ... ok
+test_out_of_tolerance_fails (test_checks.TestChecks.test_out_of_tolerance_fails) ... ok
+test_empty_driver_is_wrong_driver_not_contract_violation (test_checks.TestLabels.test_empty_driver_is_wrong_driver_not_contract_violation) ... ok
+test_missing_human_driver_label_is_rejected (test_checks.TestLabels.test_missing_human_driver_label_is_rejected) ... ok
+test_small_base_label_required_on_small_base_table (test_checks.TestLabels.test_small_base_label_required_on_small_base_table) ... ok
+test_small_base_without_caveat (test_checks.TestLabels.test_small_base_without_caveat) ... ok
+test_parser_handles_fenced_json (test_checks.TestRecordedModelResponses.test_parser_handles_fenced_json) ... ok
+test_recorded_responses_reproduce_logged_verdicts (test_checks.TestRecordedModelResponses.test_recorded_responses_reproduce_logged_verdicts) ... ok
+test_findings_file_matches_fresh_rerun (test_checks.TestScripts.test_findings_file_matches_fresh_rerun) ... ok
+test_self_tests_and_audit_exit_zero (test_checks.TestScripts.test_self_tests_and_audit_exit_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.074s
+
+OK
+=== PART 1: ground truth recomputed from raw rows (18 tables) ===
+  [ok  ] all 18 tables: stored % change, driver and totals match a fresh recomputation
+
+=== PART 2: impossible or malformed answers ===
+  [ok  ] a claimed change of +5000% (impossible here)
+         expected: Wrong number
+         observed: Wrong number
+  [ok  ] claimed_percentage = true (a boolean, not a number)
+         expected: schema rejects it -> Contract violation
+         observed: schema=False (wrong type for claimed_percentage: expected (<class 'int'>, <class 'float'>), got <class 'bool'>)
+  [ok  ] claimed_percentage = nan
+         expected: not within tolerance, and never labeled Correct
+         observed: tolerance=False, label=Wrong number
+  [ok  ] claimed_percentage = inf
+         expected: not within tolerance, and never labeled Correct
+         observed: tolerance=False, label=Wrong number
+  [ok  ] claimed_percentage = "-4.3%" (text)
+         expected: schema rejects it
+         observed: schema=False
+  [ok  ] claimed_driver = "Antarctica" (not a row in the table)
+         expected: Wrong driver (relies on the human label; no automated driver check exists)
+         observed: label=Wrong driver; driver in table rows: False
+  [ok  ] human driver label missing (None) on a schema-valid, well-cited answer
+         expected: REJECTED — a missing human judgment must not become 'Correct'
+         observed: REJECTED (ValueError: human label q1_correct_driver is missing; a person must judge the driver before this response can be labeled)
+  [ok  ] small-base table with the small-base label missing (None)
+         expected: REJECTED — the one small-base judgment must be made, not skipped
+         observed: REJECTED (ValueError: region_02 is a small-base table; human label q2_small_base_caveat must be True or False, not missing)
+  [ok  ] cited figures as text strings instead of numbers
+         expected: Contract violation (not silently accepted)
+         observed: Contract violation
+
+============================================================
+PLAUSIBILITY AUDIT: PASS — every impossible or malformed case was rejected or scored as wrong.
+============================================================
+ETHICS GATE — privacy + honesty
+
+=== PART A: PRIVACY ===
+  [ok]   26 tracked files found under final-project/ to scan.
+  [ok]   No real API keys, private-key blocks, or hardcoded key assignments found in tracked files.
+  [ok]   No personal email addresses in tracked or staged text files.
+  [ok]   No data/private/ directory present (nothing to leak).
+  [ok]   .gitignore explicitly excludes data/private/.
+
+=== PART B: HONESTY ===
+  [ok]   data/real_tables.json has exactly 18 tables, matching every 'Methods' claim.
+  [ok]   Exactly 1 table has small_base=true, matching the brief's disclosed 1-of-18 limitation.
+  [ok]   reports/pilot_findings.json has exactly 8 entries, matching the '8 of 36' claim everywhere else.
+  [ok]   reports/pilot_findings.json exactly matches a fresh re-run of real_findings_so_far.py — not hand-edited.
+  [ok]   No overclaiming language ('final results', 'proves that', 'definitively') found in the project brief.
+
+============================================================
+GATE: PASS — privacy clean, honesty checks hold.
+============================================================
+```

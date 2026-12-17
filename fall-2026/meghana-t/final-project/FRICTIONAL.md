@@ -21,6 +21,8 @@ rather than build a comparison against an already-outdated model. This is a
 deliberate change, not a correction of an error — GPT-5.6 Terra was
 accurately the current model when the original pitch was written.
 
+Evidence, commit, and next step (added retrospectively on Dec 17, 2026, to link this entry to its record): commit `534245c` ("Log model supersession (GPT-5.6 to GPT-6.1 Terra)…"); next step was checking access, in the Nov 23 entry below.
+
 ## Nov 23, 2026 — Second model switched again, and first real execution achieved
 
 After confirming GPT-6.1 Terra requires real payment on three separate
@@ -76,6 +78,8 @@ statistic for that one judgment call (2 items total across both models is
 too few for a real Cohen's kappa). Reporting this honestly as a single case
 observation instead of a reliability statistic, rather than force more
 small-base cases artificially.
+
+Evidence, commit, and next step (added retrospectively on Dec 17, 2026, to link this entry to its record): the 18 extracted tables are `data/real_tables.json`, from `data/sample_-_superstore.xlsx`, first committed in `0641d28`; on Dec 17 `scripts/plausibility_audit.py` recomputed all 18 answer keys from the raw rows and all matched.
 
 ## Dec 13, 2026 — Final-project assignment received; restructured for it
 
@@ -160,7 +164,7 @@ on a different machine, the ordinary way a reader would, is what caught it.
 ## Dec 14, 2026 — First real scripted `claude -p` run, and a second data bug caught
 
 Ran `scripts/run_claude_pilot.py` for real on my Mac, logged into Claude
-Code under my Northeastern account (`thota.meg@northeastern.edu`), no
+Code under my Northeastern account (address redacted 2026-12-17), no
 `ANTHROPIC_API_KEY` set. 2 real, live `claude -p` calls, against
 `region_01` and `region_02`. Full terminal output is in `RUN_LOG.md`.
 
@@ -219,3 +223,20 @@ Wrote `reports/METRIC-READOUT.md` (the real per-model and per-check counts,
 labeled as an 8/36 pilot, not a result) and
 `reports/WHAT-THE-MACHINE-COULD-NOT-KNOW.md` (what the automated checks,
 the human judgment calls, and the project as a whole cannot verify).
+
+## Dec 17, 2026 — Requirements re-check, plausibility audit, and a model label I could not back up
+
+Date: Dec 17, 2026
+
+What I tried and expected: Checked the whole project line by line against the final-project instructions before submitting, and ran the professor's Frictional audit on it. I expected only small gaps (README sections, a LICENSE).
+
+What happened / what I found difficult or checked: Four things I had not expected. (1) The 2 scripted `claude -p` runs were labeled `claude-sonnet-5-5-via-claude-p`, but `run_claude_pilot.py` never passed `--model`, and my own RUN_LOG says the login screen showed Opus 5.5. Nothing recorded which model answered. (2) My school email address was committed in `RUN_LOG.md` and `FRICTIONAL.md`, and the ethics gate had not caught it because it only looked for keys. (3) There was no human-signed attestation. (4) My "plausibility check" was one paragraph. When I wrote a real one (`scripts/plausibility_audit.py`), it flagged 3 holes: a boolean `true` passed as a percentage, and a response with a missing human label was scored "Correct", on both the driver and the small-base check.
+
+What I did next: Fixed the 3 checker holes, and wrote `tests/test_checks.py` (14 offline tests, using the 2 recorded `claude -p` responses as fixtures). Confirmed the tests fail on the old code (4 failures: the 3 targeted tests plus the audit run) and pass on the fixed code. Re-derived all 8 labels: none changed. Relabeled the 2 scripted runs `claude-code-default-unpinned` and stopped pooling them with the claude.ai runs as one model; `run_claude_pilot.py` now takes `--model`, records it with the run time and `claude --version`, appends to its log instead of overwriting it, and strips the key variable from the subprocess. Added an email check to the ethics gate, ran it (FAIL on the 2 lines), removed the address, and re-ran it (PASS). Added `reports/ATTESTATION.md` for me to sign, a LICENSE, and README Install, Tests and AI-use sections.
+
+What Claude or another person contributed: Claude ran the requirements check and the Frictional audit, found the 4 problems above, and wrote the code and document changes in this entry as a patch. I reviewed the patch, applied it on my Mac, re-ran every command myself, and checked and signed the attestation. The model-label problem and the label fixes were Claude's finding; I decided to relabel honestly rather than keep the Sonnet label.
+
+What I understand now / still do not understand: A missing label is more dangerous than a wrong one, because the checker treated "nobody judged this" as "nothing is wrong", and that would have printed as a clean result. I also learned that a model name is a record only if the run wrote it down. Still unresolved: which model actually answered the 2 unpinned runs.
+
+Evidence, commit, and next step: `scripts/plausibility_audit.py`, `tests/test_checks.py`, `scripts/ethics_gate.py`, `reports/ATTESTATION.md`, today's `RUN_LOG.md` entry. Next: record the explainer video and submit.
+

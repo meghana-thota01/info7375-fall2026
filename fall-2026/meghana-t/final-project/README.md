@@ -11,29 +11,51 @@ label plus a findings table. See `recipes/HUMAN-CARD.md` for what it can
 and can't verify, and `PROJECT-FILM-BRIEF.md` for the full plan and honest
 history.
 
+## Install
+
+Requirements: Python 3.10+ and Git. The pipeline uses the Python standard
+library only; nothing to `pip install`. (`data/sample_-_superstore.xlsx` is
+the raw source file; the 18 tables already extracted from it are committed
+in `data/real_tables.json`, so no spreadsheet library is needed to run
+anything.)
+
+```bash
+git clone https://github.com/meghana-thota01/info7375-fall2026
+cd info7375-fall2026
+git checkout contrib/meghana-t-ai-insight-benchmark
+cd fall-2026/meghana-t/final-project
+```
+
+## Tests
+
+Offline, no model, no login, no internet. Model behaviour is tested on
+**recorded** real `claude -p` responses (`tests/fixtures/`), not live calls.
+
+```bash
+python3 -m unittest discover -s tests -v   # 14 tests
+python3 scripts/plausibility_audit.py      # recomputes all 18 answer keys; feeds impossible answers
+python3 scripts/ethics_gate.py             # privacy + honesty gate (needs the git checkout)
+```
+
 ## How to run it
 
 ```bash
-cd fall-2026/meghana-t/final-project
-
-# Prove the checkers themselves are correct (no model call, fully offline):
+# The checkers' own self-tests and the pipeline, fully offline:
 python3 scripts/automated_checks.py
 python3 scripts/derive_label.py
-python3 scripts/findings_report.py
+python3 scripts/findings_report.py         # self-test on SYNTHETIC placeholder rows (labeled as such)
 python3 scripts/check_real_response.py
-python3 scripts/real_findings_so_far.py
-cd scripts && python3 full_pipeline_dryrun.py && cd ..
+python3 scripts/real_findings_so_far.py    # regenerates reports/pilot_findings.json from recorded responses
+python3 scripts/full_pipeline_dryrun.py
 
-# Ethics gate (privacy + honesty) — must pass before any new real data lands:
-python3 scripts/ethics_gate.py
-
-# A real model call, via claude -p — needs claude -p logged in (no API key set):
-cd scripts && python3 run_claude_pilot.py
+# A real model call — the ONLY step that needs a model and internet.
+# Needs Claude Code logged in with a Northeastern account; no API key.
+python3 scripts/run_claude_pilot.py --model sonnet
 ```
 
-Every script above except the last one runs fully offline, deterministically,
-on the data already committed in `data/`. See `recipes/HUMAN-CARD.md` for the
-annotated version of each command, and `recipes/AI-INSTRUCTIONS.md` for the
+Every command except the last runs offline, deterministically, on the data
+already committed in `data/`. See `recipes/HUMAN-CARD.md` for the annotated
+version of each command, and `recipes/AI-INSTRUCTIONS.md` for the
 nine-section AI-facing instructions.
 
 ## How it was validated
@@ -64,6 +86,21 @@ nine-section AI-facing instructions.
   about the small base. See `reports/pilot_findings.json` for the exact
   labeled results and `reports/VERIFIED-VS-INFERRED.md` for which part of
   that is a script output versus a human judgment call.
+- **A plausibility audit caught 3 real holes before they produced a bad
+  label** (2026-12-17, `scripts/plausibility_audit.py`): a boolean `true`
+  was accepted as a percentage, and a response with a **missing** human
+  label was scored "Correct" instead of being rejected, on both the driver
+  check and the small-base check. All 3 fixed; `tests/test_checks.py` fails
+  on the old code (4 failures: the 3 targeted tests plus the audit run) and
+  passes on the fixed code. No existing
+  label changed. It also recomputed all 18 answer keys from raw rows: all
+  match.
+- **One label corrected, not just counts checked.** The 2 scripted Claude
+  runs were first labeled as Sonnet 5.5, but `claude -p` was called
+  without `--model`, so no record shows which model answered (the login
+  screen showed Opus 5.5 as the default). Relabeled
+  `claude-code-default-unpinned`; the "5 of 5" figure counts Claude
+  *responses* across two access paths, not one model.
 - **What hasn't been validated yet, said plainly**: only 8 of a planned 36
   generations have run; the blinded, 7-day-gap re-labeling pass that would
   produce a real Cohen's kappa hasn't happened; and the Gemini side still
@@ -94,6 +131,15 @@ nine-section AI-facing instructions.
   a real Cohen's kappa on that one check. Reported as a single case
   observation instead of inflating the sample artificially; see
   `FRICTIONAL.md`'s Nov 23 entry.
+
+## AI use disclosure
+
+Claude (via claude.ai and Claude Code) assisted extensively with the implementation, code and documentation under my direction. I reviewed the research methodology, made or confirmed the documented human judgment labels, and reviewed the available execution results. The division of human and AI contributions is documented in `FRICTIONAL.md`. My verification status and any limitations are documented in `reports/ATTESTATION.md`.
+
+## License
+
+MIT — see `LICENSE`. The Superstore data is Tableau's public sample dataset
+and keeps its own terms.
 
 ## Links
 

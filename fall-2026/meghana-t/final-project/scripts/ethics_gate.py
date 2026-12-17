@@ -49,6 +49,13 @@ SECRET_PATTERNS = [
 # "your-real-key-here" / "your-key" as instructional text, never a real key.
 ALLOWED_PLACEHOLDER_SUBSTRINGS = ["your-real-key-here", "your-key"]
 
+# Personal data: a real email address in a committed file is personal data,
+# even a school one. Added 2026-12-17 after one was found in RUN_LOG.md and
+# FRICTIONAL.md by a manual review this gate had missed.
+EMAIL_PATTERN = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(?:edu|com|org|net|io|gov|ai)\b"
+ALLOWED_EMAILS = {"noreply@anthropic.com"}  # standard AI co-author trailer, not personal data
+TEXT_SUFFIXES = {".md", ".py", ".json", ".txt", ".csv", ".yml", ".yaml", ".toml", ".cfg", ".ini", ""}
+
 
 def git_repo_root():
     result = subprocess.run(
@@ -69,6 +76,10 @@ def run_privacy_check():
     tracked = subprocess.run(
         ["git", "ls-files"], cwd=repo_root, capture_output=True, text=True
     ).stdout.splitlines()
+    staged = subprocess.run(
+        ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"], cwd=repo_root, capture_output=True, text=True
+    ).stdout.splitlines()
+    tracked = sorted(set(tracked) | set(staged))  # scan what is about to be committed too
     tracked_final_project = [t for t in tracked if "/final-project/" in t or t.startswith("fall-2026/meghana-t/final-project/")]
 
     if not tracked_final_project:
@@ -96,6 +107,21 @@ def run_privacy_check():
             fail("privacy", f"{relpath}: looks like {label} ({snippet}...)")
     else:
         ok("No real API keys, private-key blocks, or hardcoded key assignments found in tracked files.")
+
+    email_hits = []
+    for relpath in tracked_final_project:
+        p = repo_root / relpath
+        if not p.is_file() or p.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        for n, line in enumerate(p.read_text(errors="ignore").splitlines(), 1):
+            for m in re.finditer(EMAIL_PATTERN, line):
+                if m.group(0).lower() not in ALLOWED_EMAILS:
+                    email_hits.append((relpath, n))
+    if email_hits:
+        for relpath, n in email_hits:
+            fail("privacy", f"{relpath}:{n}: contains a personal email address (value not printed)")
+    else:
+        ok("No personal email addresses in tracked or staged text files.")
 
     # No private-data directory staged.
     private_dir = DATA / "private"
