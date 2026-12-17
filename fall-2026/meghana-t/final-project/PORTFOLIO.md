@@ -4,7 +4,7 @@ Updated Dec 17, 2026 · Meghana Thota
 
 ## The problem
 
-Business tools now write dashboard insights in plain English — Power BI Copilot, Tableau Pulse — and a reader has no quick way to tell whether a specific sentence is actually grounded in the numbers behind it, or just fluent. Neither Microsoft nor Tableau publishes an error rate for these features, and the closest academic benchmark (InsightBench) scores insights by having another LLM judge semantic similarity to a reference answer — AI grading AI, not a check against the data itself.
+Business tools now write dashboard insights in plain English — Power BI Copilot, Tableau Pulse — and a reader has no quick way to tell whether a specific sentence is actually grounded in the numbers behind it, or just fluent. I found no published error rate from Microsoft or Tableau for these features, and the closest academic benchmark (InsightBench) scores insights by having another LLM judge semantic similarity to a reference answer — AI grading AI, not a check against the data itself.
 
 For a data analyst or product manager deciding whether to trust an AI-written insight before it goes in front of a client or an executive, that's the actual question: not "does this sound right," but "does this specific number, this specific driver, trace back to the table."
 
@@ -33,13 +33,13 @@ Every model call runs with no API key anywhere in the code: Claude's side calls 
 
 ## The measurable result
 
-8 of a planned 36 generations have run for real, against real ground truth. Claude named the correct driver and percentage in 5 of 5 real Claude responses (across two access paths, which may be two different Claude models), but failed strict citation grounding in all 5, every time by citing a derived sum or delta instead of a raw table cell. Gemini passed citation grounding in 2 of 3.
+8 of a planned 36 generations have run for real, against real ground truth. Claude named the correct driver and percentage in 5 of 5 real Claude responses (across two access paths, which may be two different Claude models), but failed strict citation grounding in all 5, every time by citing a derived sum or delta instead of a raw table cell. Gemini's 3 responses all passed citation grounding; 2 of 3 were fully correct, and the third missed the small-base caveat.
 
 **The bug the harness now catches.** Before trusting any of this, a plausibility audit fed the checker answers no honest pipeline should accept. It found 3 holes: a boolean "true" was accepted as a percentage, and a response with a missing human label was scored "Correct" instead of being rejected, on both the driver check and the small-base check. All 3 are fixed; the offline test suite fails on the old code and passes on the fixed code. The same audit recomputed all 18 answer keys from the raw rows, and all 18 match. I also corrected a model label: the 2 scripted Claude runs had been recorded as Sonnet 5.5, but no model was pinned, so they're now labeled as Claude Code's unpinned default.
 
 | Model | Correct driver | Correct % | Citation-grounded | Final label (most common) |
 | --- | --- | --- | --- | --- |
-| Gemini (manual, n=3) | 3/3 | 3/3 | 2/3 | 2 Correct, 1 Misleading small base |
+| Gemini (manual, n=3) | 3/3 | 3/3 | 3/3 | 2 Correct, 1 Misleading small base |
 | Claude (manual + `claude -p`, n=5) | 5/5 | 5/5 | 0/5 | 5 Contract violation |
 
 A deliberate break attempt against the citation checker itself then found 3 real exploits: citing real-but-irrelevant numbers from the wrong row passes (disclosed limitation); citing a rounded real number false-fails (disclosed limitation, and likely part of why Claude's rate is 0/5); citing nothing at all used to vacuously pass — fixed, with no change to any already-recorded real label.
@@ -69,4 +69,4 @@ My signed attestation, including what I could not personally verify, is in [`rep
 
 - Repository: [github.com/meghana-thota01/info7375-fall2026](https://github.com/meghana-thota01/info7375-fall2026)
 - Pull request: [#1 — Final project: AI Dashboard Insight Benchmark](https://github.com/meghana-thota01/info7375-fall2026/pull/1)
-- Run it (offline, no model, no login): `cd fall-2026/meghana-t/final-project && python3 -m unittest discover -s tests -v` (14 tests), `python3 scripts/plausibility_audit.py`, and `python3 scripts/ethics_gate.py` (privacy + honesty gate, real output in [`reports/ethics_gate_output.txt`](reports/ethics_gate_output.txt)).
+- Run it (offline, no model, no login): `cd fall-2026/meghana-t/final-project && python3 -m unittest discover -s tests -v`, `python3 scripts/plausibility_audit.py`, and `python3 scripts/ethics_gate.py` (privacy + honesty gate, real output in [`reports/ethics_gate_output.txt`](reports/ethics_gate_output.txt)).

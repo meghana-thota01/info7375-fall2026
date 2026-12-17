@@ -7,7 +7,7 @@ insight actually matches the table it was given. It sends 18 real tables
 (real Superstore retail transactions, 2023–2026) through a fixed prompt
 contract to two models, runs 3 automated checks (no AI judging AI) and 2
 human-judgment checks on each response, and reports a precedence-ordered
-label plus a findings table. See `recipes/HUMAN-CARD.md` for what it can
+label plus a findings table. See `recipes/insight-benchmark.card.md` for what it can
 and can't verify, and `PROJECT-FILM-BRIEF.md` for the full plan and honest
 history.
 
@@ -32,7 +32,7 @@ Offline, no model, no login, no internet. Model behaviour is tested on
 **recorded** real `claude -p` responses (`tests/fixtures/`), not live calls.
 
 ```bash
-python3 -m unittest discover -s tests -v   # 14 tests
+python3 -m unittest discover -s tests -v   # offline test suite
 python3 scripts/plausibility_audit.py      # recomputes all 18 answer keys; feeds impossible answers
 python3 scripts/ethics_gate.py             # privacy + honesty gate (needs the git checkout)
 ```
@@ -54,8 +54,8 @@ python3 scripts/run_claude_pilot.py --model sonnet
 ```
 
 Every command except the last runs offline, deterministically, on the data
-already committed in `data/`. See `recipes/HUMAN-CARD.md` for the annotated
-version of each command, and `recipes/AI-INSTRUCTIONS.md` for the
+already committed in `data/`. See `recipes/insight-benchmark.card.md` for the annotated
+version of each command, and `recipes/insight-benchmark.md` for the
 nine-section AI-facing instructions.
 
 ## How it was validated
@@ -81,9 +81,11 @@ nine-section AI-facing instructions.
   citation-grounding check in all 3 cases. A follow-up 2 scripted responses
   via `claude -p` (the sanctioned no-API-key path) reproduced the exact
   same pattern — 5 of 5 real Claude generations so far are a citation
-  Contract violation. Gemini's 3 manual responses cited raw cells correctly
-  in 2 of 3, and in the third (the one small-base table) omitted a caveat
-  about the small base. See `reports/pilot_findings.json` for the exact
+  Contract violation. Gemini's 3 manual responses all cited raw table
+  cells (3 of 3 passed citation grounding); 2 of 3 were fully Correct, and the
+  third (the one small-base table) omitted a caveat about the small base.
+  (Corrected 2026-12-17: an earlier version of this README said "2 of 3"
+  passed citation grounding; `reports/pilot_findings.json` shows 3 of 3.) See `reports/pilot_findings.json` for the exact
   labeled results and `reports/VERIFIED-VS-INFERRED.md` for which part of
   that is a script output versus a human judgment call.
 - **A plausibility audit caught 3 real holes before they produced a bad
@@ -104,8 +106,9 @@ nine-section AI-facing instructions.
 - **What hasn't been validated yet, said plainly**: only 8 of a planned 36
   generations have run; the blinded, 7-day-gap re-labeling pass that would
   produce a real Cohen's kappa hasn't happened; and the Gemini side still
-  has no scripted calling path (it was run by hand in Google AI Studio's
-  Playground, disclosed in `FRICTIONAL.md`'s Nov 23 entry).
+  has no scripted calling path (it is recorded as run by hand in Google AI
+  Studio's Playground, per `FRICTIONAL.md`'s Nov 23 entry; I have not yet
+  re-confirmed those runs' execution details — see `reports/ATTESTATION.md`).
 
 ## Why these decisions
 
@@ -147,6 +150,5 @@ and keeps its own terms.
 - Branch: `contrib/meghana-t-ai-insight-benchmark`
 - PR: https://github.com/meghana-thota01/info7375-fall2026/pull/1
 - Final commit: *(update to the last commit hash at actual submission)*
-- Portfolio piece (public, opens for anyone): [PORTFOLIO.md](PORTFOLIO.md)
-- Portfolio piece (editable copy, Northeastern accounts only): https://claude.ai/artifact/74Q3ZtDsJcgD4dzFVytWuA
+- Portfolio piece: [PORTFOLIO.md](PORTFOLIO.md) (public; this is the maintained version)
 - Explainer video: *(added once recorded)*

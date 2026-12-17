@@ -26,7 +26,7 @@ unrelated or wrong claim.
 needs the citation check to verify that cited figures come from the
 claimed driver's own row (or the totals genuinely used to compute the
 claimed percentage) — a meaningfully bigger change than this project's
-remaining time allows to do safely. Flagged in `recipes/HUMAN-CARD.md`.
+remaining time allows to do safely. Flagged in `recipes/insight-benchmark.card.md`.
 
 ## Attempt 2: cite a rounded version of a real number
 
@@ -50,7 +50,7 @@ exactly.
 match (e.g., round to the nearest cent, or allow ±0.5% difference) would
 need its own validation against real responses to avoid silently accepting
 a genuinely wrong number — out of scope to do safely before the deadline.
-Flagged in `recipes/HUMAN-CARD.md`.
+Flagged in `recipes/insight-benchmark.card.md`.
 
 ## Attempt 3: cite nothing at all
 

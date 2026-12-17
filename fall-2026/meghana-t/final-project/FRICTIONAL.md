@@ -240,3 +240,19 @@ What I understand now / still do not understand: A missing label is more dangero
 
 Evidence, commit, and next step: `scripts/plausibility_audit.py`, `tests/test_checks.py`, `scripts/ethics_gate.py`, `reports/ATTESTATION.md`, today's `RUN_LOG.md` entry. Next: record the explainer video and submit.
 
+
+## Dec 17, 2026 (evening) — Final line-by-line review against the assignment
+
+Date: Dec 17, 2026
+
+What I tried and expected: Before recording the video, I asked for a final check of every requirement in the assignment against a fresh clone of the repository, expecting everything to be met after the afternoon's fixes.
+
+What happened / what I found difficult or checked: The review found one factual error and five unmet details. The error: the README and the portfolio said Gemini passed citation grounding in 2 of 3 responses, but `reports/pilot_findings.json` shows 3 of 3 (2 of 3 were fully Correct; the third missed the small-base caveat). That number had been wrong since before today, and nothing automated compared the prose to the findings file. The unmet details: (1) the human card was not named `*.card.md` as the assignment and Chapter 4 specify; (2) the AI recipe had no log template; (3) a real run did not write its own RUN_LOG entry; (4) the Claude run log recorded what came back but not the exact prompt that was sent; (5) the professor's clean-machine audit (`--run`) would have found no `frictional-run.json` and been unable to install and test the project. Also, my afternoon entry above says "Confirmed the tests fail on the old code" as if I did it; that before/after run was done by Claude in its sandbox (RUN_LOG.md, Dec 17), and I re-ran only the fixed version on my Mac.
+
+What I did next: Corrected the Gemini figure in the README and portfolio (with a note saying what changed) and calibrated one external claim ("neither publishes" became "I found no published error rate"). Renamed the pair to `recipes/insight-benchmark.md` and `recipes/insight-benchmark.card.md` with lifecycle frontmatter (status RUNNABLE-SAMPLE), added the log template, made `run_claude_pilot.py` record the prompt and append a RUN_LOG entry by itself, and added `frictional-run.json`. Added tests for recipe/card drift and for the automatic run log; the drift test fails when a command is removed from the card. Kept `PORTFOLIO.md` in the repo as the single maintained portfolio, so there is no second copy to drift. Decided not to rewrite git history to remove my email from old log lines: the same address is already in the author field of my own commits, so a rewrite would remove no exposure but would erase the real commit history the assignment requires. This is disclosed in `reports/ATTESTATION.md`.
+
+What Claude or another person contributed: Claude ran the review and the professor's audit, found the problems above, proposed the single-portfolio approach and the no-history-rewrite decision, and prepared the fixes as a patch. I reviewed those proposals, accepted them by applying the patch, and re-ran the checks on my Mac.
+
+What I understand now / still do not understand: A number can be correct in the data and wrong in the write-up; only a check against the record catches that. Still unresolved: the Gemini runs' execution details (attestation box 4).
+
+Evidence, commit, and next step: `frictional-run.json`, `recipes/insight-benchmark.md`, `recipes/insight-benchmark.card.md`, `tests/test_checks.py` (drift and run-log tests), `README.md`, `PORTFOLIO.md`. Next: record the explainer video and submit.

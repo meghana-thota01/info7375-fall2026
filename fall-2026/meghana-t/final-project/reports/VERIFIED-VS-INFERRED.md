@@ -29,7 +29,7 @@ Labels: **record** (a raw fact, not computed by this project) · **script-output
 | Field | Label | Why |
 |---|---|---|
 | `table_id` | record | Points back to the real table in `real_tables.json`. |
-| `model_name` (`gemini-flash-latest`, `claude-sonnet-5-5`) | local-evidence | The exact string visible on screen (AI Studio's Playground UI, or the claude.ai model picker) at the moment the response was captured — not independently re-verified against the provider's current naming. See HUMAN-CARD.md failure mode #6. |
+| `model_name` (`gemini-flash-latest`, `claude-sonnet-5-5`) | local-evidence | The exact string visible on screen (AI Studio's Playground UI, or the claude.ai model picker) at the moment the response was captured — not independently re-verified against the provider's current naming. See insight-benchmark.card.md failure mode #6. |
 | `model_name` = `claude-code-default-unpinned` (the 2 scripted `claude -p` runs) | missing | Which model answered is **not recorded**: `claude -p` was called without `--model`. The login screen showed Opus 5.5 as the account default (RUN_LOG.md, 2026-12-14), which suggests but does not prove the model. Corrected 2026-12-17 from an earlier, unsupported `claude-sonnet-5-5-via-claude-p` label. |
 | `checks.schema_valid`, `checks.citations_exist`, `checks.percentage_in_tolerance` | script-output | Computed by `automated_checks.py`'s three functions, deterministically, from the model's `raw_response` and the table's own rows. No human judgment involved. |
 | `checks.correct_driver` | your-input | A human judgment call: does the response's text name the real driver? Not automated — this is one of the two judgment checks the Methods section names. |

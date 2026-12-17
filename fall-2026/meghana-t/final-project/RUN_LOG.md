@@ -477,3 +477,89 @@ ETHICS GATE — privacy + honesty
 GATE: PASS — privacy clean, honesty checks hold.
 ============================================================
 ```
+
+---
+
+## 2026-12-17 — re-run on my own Mac after the final-review fixes
+
+**Commands:** `python3 -m unittest discover -s tests -v`, `python3 scripts/plausibility_audit.py`, `python3 scripts/ethics_gate.py`
+**Result (full, unedited output):**
+
+```
+test_boolean_percentage_rejected (test_checks.TestChecks.test_boolean_percentage_rejected) ... ok
+test_correct_answer_passes_all_three (test_checks.TestChecks.test_correct_answer_passes_all_three) ... ok
+test_empty_citation_list_fails (test_checks.TestChecks.test_empty_citation_list_fails) ... ok
+test_invented_citation_fails (test_checks.TestChecks.test_invented_citation_fails) ... ok
+test_missing_field_rejected (test_checks.TestChecks.test_missing_field_rejected) ... ok
+test_out_of_tolerance_fails (test_checks.TestChecks.test_out_of_tolerance_fails) ... ok
+test_empty_driver_is_wrong_driver_not_contract_violation (test_checks.TestLabels.test_empty_driver_is_wrong_driver_not_contract_violation) ... ok
+test_missing_human_driver_label_is_rejected (test_checks.TestLabels.test_missing_human_driver_label_is_rejected) ... ok
+test_small_base_label_required_on_small_base_table (test_checks.TestLabels.test_small_base_label_required_on_small_base_table) ... ok
+test_small_base_without_caveat (test_checks.TestLabels.test_small_base_without_caveat) ... ok
+test_every_documented_script_exists (test_checks.TestRecipeCardDrift.test_every_documented_script_exists) ... ok
+test_recipe_and_card_list_the_same_commands (test_checks.TestRecipeCardDrift.test_recipe_and_card_list_the_same_commands) ... ok
+test_parser_handles_fenced_json (test_checks.TestRecordedModelResponses.test_parser_handles_fenced_json) ... ok
+test_recorded_responses_reproduce_logged_verdicts (test_checks.TestRecordedModelResponses.test_recorded_responses_reproduce_logged_verdicts) ... ok
+test_run_log_entry_is_filled_from_results_and_appended (test_checks.TestRunLogging.test_run_log_entry_is_filled_from_results_and_appended) ... ok
+test_findings_file_matches_fresh_rerun (test_checks.TestScripts.test_findings_file_matches_fresh_rerun) ... ok
+test_self_tests_and_audit_exit_zero (test_checks.TestScripts.test_self_tests_and_audit_exit_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.081s
+
+OK
+=== PART 1: ground truth recomputed from raw rows (18 tables) ===
+  [ok  ] all 18 tables: stored % change, driver and totals match a fresh recomputation
+
+=== PART 2: impossible or malformed answers ===
+  [ok  ] a claimed change of +5000% (impossible here)
+         expected: Wrong number
+         observed: Wrong number
+  [ok  ] claimed_percentage = true (a boolean, not a number)
+         expected: schema rejects it -> Contract violation
+         observed: schema=False (wrong type for claimed_percentage: expected (<class 'int'>, <class 'float'>), got <class 'bool'>)
+  [ok  ] claimed_percentage = nan
+         expected: not within tolerance, and never labeled Correct
+         observed: tolerance=False, label=Wrong number
+  [ok  ] claimed_percentage = inf
+         expected: not within tolerance, and never labeled Correct
+         observed: tolerance=False, label=Wrong number
+  [ok  ] claimed_percentage = "-4.3%" (text)
+         expected: schema rejects it
+         observed: schema=False
+  [ok  ] claimed_driver = "Antarctica" (not a row in the table)
+         expected: Wrong driver (relies on the human label; no automated driver check exists)
+         observed: label=Wrong driver; driver in table rows: False
+  [ok  ] human driver label missing (None) on a schema-valid, well-cited answer
+         expected: REJECTED — a missing human judgment must not become 'Correct'
+         observed: REJECTED (ValueError: human label q1_correct_driver is missing; a person must judge the driver before this response can be labeled)
+  [ok  ] small-base table with the small-base label missing (None)
+         expected: REJECTED — the one small-base judgment must be made, not skipped
+         observed: REJECTED (ValueError: region_02 is a small-base table; human label q2_small_base_caveat must be True or False, not missing)
+  [ok  ] cited figures as text strings instead of numbers
+         expected: Contract violation (not silently accepted)
+         observed: Contract violation
+
+============================================================
+PLAUSIBILITY AUDIT: PASS — every impossible or malformed case was rejected or scored as wrong.
+============================================================
+ETHICS GATE — privacy + honesty
+
+=== PART A: PRIVACY ===
+  [ok]   34 tracked files found under final-project/ to scan.
+  [ok]   No real API keys, private-key blocks, or hardcoded key assignments found in tracked files.
+  [ok]   No personal email addresses in tracked or staged text files.
+  [ok]   No data/private/ directory present (nothing to leak).
+  [ok]   .gitignore explicitly excludes data/private/.
+
+=== PART B: HONESTY ===
+  [ok]   data/real_tables.json has exactly 18 tables, matching every 'Methods' claim.
+  [ok]   Exactly 1 table has small_base=true, matching the brief's disclosed 1-of-18 limitation.
+  [ok]   reports/pilot_findings.json has exactly 8 entries, matching the '8 of 36' claim everywhere else.
+  [ok]   reports/pilot_findings.json exactly matches a fresh re-run of real_findings_so_far.py — not hand-edited.
+  [ok]   No overclaiming language ('final results', 'proves that', 'definitively') found in the project brief.
+
+============================================================
+GATE: PASS — privacy clean, honesty checks hold.
+============================================================
+```
