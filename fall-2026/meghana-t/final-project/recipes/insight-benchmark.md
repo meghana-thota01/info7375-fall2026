@@ -88,6 +88,9 @@ What exists:
 - `scripts/plausibility_audit.py` — recomputes all 18 ground truths and feeds
   the checker impossible answers (§3, G6).
 - `tests/test_checks.py` — the offline test suite (§7).
+- `scripts/classify_citations.py` — classifies every cited figure as a table
+  cell, a value derived from the table (total or change), or not derivable.
+  Run it before calling a citation failure a hallucination.
 
 If you are an agent being asked to "just run the benchmark," say plainly that
 no single command does that today, and name which stored script covers which

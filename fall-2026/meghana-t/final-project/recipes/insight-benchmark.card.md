@@ -55,6 +55,7 @@ python3 scripts/derive_label.py          # runs 4 self-tests incl. the empty-dri
 
 #    Then the full offline test suite and the plausibility audit:
 python3 -m unittest discover -s tests -v   # tests/test_checks.py: no model, no login
+python3 scripts/classify_citations.py      # cited figure: table cell, derived total/change, or not derivable
 python3 scripts/plausibility_audit.py      # recomputes 18 answer keys; feeds impossible answers
 
 # 2. See the whole pipeline run end to end with an explicitly labeled

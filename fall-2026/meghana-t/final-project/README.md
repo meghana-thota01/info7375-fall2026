@@ -97,6 +97,14 @@ nine-section AI-facing instructions.
   passes on the fixed code. No existing
   label changed. It also recomputed all 18 answer keys from raw rows: all
   match.
+- **Every cited figure traces to the source table.** `scripts/classify_citations.py`
+  checks every cited figure in the 8 recorded responses: of Claude's 34 cited
+  figures, 12 are table cells and 22 are values derived from the table (column
+  totals, the total change, or one row's change, within 0.02 for rounding);
+  0 are not derivable. Gemini cited 6 figures, all table cells. So all 34
+  figures Claude cited trace to the source table within that tolerance, and
+  Claude's 0/5 reflects this project's strict "cite only table cells" rule
+  rather than untraceable numbers.
 - **One label corrected, not just counts checked.** The 2 scripted Claude
   runs were first labeled as Sonnet 5.5, but `claude -p` was called
   without `--model`, so no record shows which model answered (the login

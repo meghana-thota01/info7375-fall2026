@@ -256,3 +256,20 @@ What Claude or another person contributed: Claude ran the review and the profess
 What I understand now / still do not understand: A number can be correct in the data and wrong in the write-up; only a check against the record catches that. Still unresolved: the Gemini runs' execution details (attestation box 4).
 
 Evidence, commit, and next step: `frictional-run.json`, `recipes/insight-benchmark.md`, `recipes/insight-benchmark.card.md`, `tests/test_checks.py` (drift and run-log tests), `README.md`, `PORTFOLIO.md`. Next: record the explainer video and submit.
+
+## Dec 17, 2026 (night) — An outside review before recording, and a claim I could only make with a script
+
+Date: Dec 17, 2026
+
+What I tried and expected: Before recording, I had my video script reviewed from a strict professor's point of view. I expected wording fixes only.
+
+What happened / what I found difficult or checked: The review flagged six wording risks (cause vs. contributing segment; "no AI judges AI" when some labels were AI-proposed; claiming one Claude model; citation violations vs. hallucinations; what passing tests prove; how to state the sample-size limitation). The fourth was a new claim — that Claude's failed citations were derived values, not invented numbers — and this project's own rule is no finding-shaped statement without a script behind it.
+
+What I did next: Added `scripts/classify_citations.py`, which classifies every cited figure in the 8 recorded responses as a table cell, a value derived from the table, or not derivable. Result: Claude 12 cells, 22 derived, 0 not derivable; Gemini 6 cells. Added tests (including one that an invented number is classified "not derivable"), listed the script in both the recipe and the card, and put the result in the README, metric readout and portfolio. Updated the video script's wording on all six points, then on three more from a second pass: no absolute claim about hallucination ("traceable to the source table within ±0.02" instead), separating the 3 manual claude.ai responses from the 2 scripted `claude -p` ones, and stating that some model identities and manual execution details remain unverified.
+
+What Claude or another person contributed: The review was written outside this repository; Claude checked each point against the records, wrote the classifier and tests, and revised the script. I decided to adopt the review's wording.
+
+What I understand now / still do not understand: Whether my "cite only table cells" rule is too strict is itself an open design question: Claude's totals were correct, and a future version could accept correctly derived values while still rejecting invented ones.
+
+Evidence, commit, and next step: `scripts/classify_citations.py`, `tests/test_checks.py`, `reports/METRIC-READOUT.md`. Next: record the video.
+

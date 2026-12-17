@@ -45,3 +45,8 @@ combined row counts Claude responses; it is not a claim about one model.
 - **No kappa yet.** The reliability check (re-labeling after a 7-day gap)
   has not been run on any of these 8 responses. Nothing in this file should
   be read as a reliability claim.
+- **What kind of citation failure (added 2026-12-17, `scripts/classify_citations.py`).**
+  Of Claude's 34 cited figures across the 5 responses: 12 table cells, 22
+  derived from the table (totals or changes, within 0.02), 0 not derivable.
+  Gemini: 6 table cells. Every cited figure traces to the table within ±0.02;
+  the failures are violations of the strict cite-only-table-cells contract.

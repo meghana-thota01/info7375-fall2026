@@ -153,6 +153,24 @@ class TestRunLogging(unittest.TestCase):
             self.assertIn("region_02: timeout", text)
 
 
+class TestCitationClassifier(unittest.TestCase):
+    def test_classifies_cells_derived_and_invented(self):
+        from classify_citations import classify
+        t = TABLES["region_01"]
+        self.assertEqual(classify(103845.84, t), "table cell")
+        self.assertEqual(classify(494040.2, t), "derived")      # column total
+        self.assertEqual(classify(-32485.86, t), "derived")     # South's change
+        self.assertEqual(classify(999999.0, t), "not derivable")
+
+    def test_no_recorded_citation_is_invented(self):
+        from classify_citations import recorded_responses, classify
+        names = {"region01": "region_01", "category01": "category_01", "region02": "region_02"}
+        for name, resp in recorded_responses().items():
+            t = TABLES[names[name.split("_")[-1]]]
+            for fig in resp["cited_figures"]:
+                self.assertNotEqual(classify(fig, t), "not derivable", f"{name}: {fig}")
+
+
 class TestScripts(unittest.TestCase):
     def run_script(self, name):
         return subprocess.run([sys.executable, str(SCRIPTS / name)], cwd=ROOT,
