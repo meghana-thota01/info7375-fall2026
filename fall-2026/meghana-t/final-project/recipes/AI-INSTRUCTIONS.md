@@ -43,6 +43,8 @@ Each gate has a real failure path — if a gate can't fail, it isn't a gate.
 | **G3 — Schema valid before anything else** | `check_schema_valid()` returns `True` for a given model response | If `False`, the response is labeled **Contract violation** immediately; do not run citation/tolerance checks on it (they're skipped, not failed — see `derive_label.py` lines 27–29) and do not ask a human to judge driver-correctness on a schema-invalid response. |
 | **G4 — Citation grounding** | Every number in `cited_figures` exists verbatim in the table's own rows | If any cited figure is absent from the table, label **Contract violation**, even if the claimed driver and percentage are both correct — this is the exact failure Claude's 3-generation pilot showed (right answer, ungrounded citation). Do not weaken this check to make a model look better. |
 | **G5 — Ethics gate (privacy + honesty)** | `scripts/ethics_gate.py` exits 0 | If it exits non-zero, no run happens — not "run and fix later." See §7. |
+| **G6 — Plausibility audit** | `scripts/plausibility_audit.py` exits 0: all 18 stored ground truths match a recomputation from raw rows, and every impossible or malformed answer (e.g. +5000%, a boolean percentage, a missing human label) is rejected or scored wrong | If it exits 1, STOP. A flagged case means the checker would quietly score a bad answer; fix the checker (and add a test in `tests/`) before labeling anything. |
+| **G7 — Human labels present** | `derive_label()` is called with a real True/False for `q1_correct_driver`, and for `q2_small_base_caveat` on small-base tables | `derive_label()` raises `ValueError`. Do not catch it and substitute a default; get the human judgment. |
 
 ## 4. Primary stored tools
 
@@ -72,7 +74,11 @@ What exists:
   entered interactively at run time and never written to disk or committed
   — match the spirit of the no-API-key rule even though it's an Anthropic
   rule by letter.
-- `scripts/ethics_gate.py` — the privacy + honesty gate (§7).
+- `scripts/ethics_gate.py` — the privacy + honesty gate (§7). Scans tracked
+  and staged files for keys and personal email addresses.
+- `scripts/plausibility_audit.py` — recomputes all 18 ground truths and feeds
+  the checker impossible answers (§3, G6).
+- `tests/test_checks.py` — the offline test suite (§7).
 
 If you are an agent being asked to "just run the benchmark," say plainly that
 no single command does that today, and name which stored script covers which
@@ -86,10 +92,14 @@ piece instead of inventing one.
    existing schema (`table_id`, `domain`, `source`, `years_compared`,
    `small_base`, `columns`, `rows`, `ground_truth`). Never add a table whose
    `ground_truth` you invented rather than recomputed from `rows`.
-3. To run a real Claude generation: `cd scripts && python3 run_claude_pilot.py`
-   on a machine logged into Claude Code with a Northeastern account (no
-   `ANTHROPIC_API_KEY` set — the script refuses to run if it finds one).
-   Output appends to `reports/claude_pilot_log.json`.
+3. To run a real Claude generation: `python3 scripts/run_claude_pilot.py --model sonnet`
+   (or another model name) on a machine logged into Claude Code with a
+   Northeastern account (no `ANTHROPIC_API_KEY` set — the script refuses to
+   run if the variable exists, and strips it from the `claude -p`
+   subprocess). Always pass `--model`; without it the log records
+   `claude-code-default-unpinned`, because the script cannot see which model
+   Claude Code picked. Output appends to `reports/claude_pilot_log.json`
+   with the run time and `claude --version`.
 4. To run a real Gemini generation: follow `recipes/HUMAN-CARD.md` §
    "annotated commands" — this step is manual by disclosed design.
 5. For each new real response: run the 3 automated checks, then get the 2
@@ -123,6 +133,10 @@ hand-patch the JSON.
   both the privacy and honesty checks before any new real data enters the
   repo. Its real output goes in `../reports/ethics_gate_output.txt`, refreshed
   each time it's run, never hand-edited.
+- Plausibility: `python3 scripts/plausibility_audit.py` must exit 0 (G6).
+- Test suite (offline, no model, no login): `python3 -m unittest discover -s tests -v`
+  must pass. Model behaviour is tested on recorded real `claude -p` output in
+  `tests/fixtures/`, never on a live call.
 - Reproducibility: `scripts/full_pipeline_dryrun.py` must still run clean
   (explicit placeholder, no real claim) after any change to the 4 core
   modules — if it breaks, the core pipeline is broken, not just the dry run.

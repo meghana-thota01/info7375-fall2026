@@ -2,7 +2,7 @@
 
 Real counts, re-derivable by running `scripts/real_findings_so_far.py` —
 not hand-typed, not rounded up. **8 of 36 planned generations**, as of
-2026-12-14.
+2026-12-14 (model labels corrected 2026-12-17; no counts changed).
 
 ## Per-model label counts (precedence-ordered — one label per response)
 
@@ -10,15 +10,19 @@ not hand-typed, not rounded up. **8 of 36 planned generations**, as of
 |---|---|---|---|---|---|---|
 | `gemini-flash-latest` | 0 | 0 | 0 | 1 | 2 | 3 |
 | `claude-sonnet-5-5` (manual, via claude.ai) | 3 | 0 | 0 | 0 | 0 | 3 |
-| `claude-sonnet-5-5-via-claude-p` (scripted) | 2 | 0 | 0 | 0 | 0 | 2 |
-| **Claude, both access paths combined** | **5** | 0 | 0 | 0 | 0 | **5** |
+| `claude-code-default-unpinned` (scripted `claude -p`, model not recorded) | 2 | 0 | 0 | 0 | 0 | 2 |
+| **All Claude responses, both access paths** | **5** | 0 | 0 | 0 | 0 | **5** |
+
+The two Claude rows may be **different Claude models** (see
+`VERIFIED-VS-INFERRED.md`: the scripted runs did not record a model). The
+combined row counts Claude responses; it is not a claim about one model.
 
 ## Per-check pass rate (not precedence-ordered — shows true prevalence per check)
 
 | Model | schema_valid | citations_exist | percentage_in_tolerance | correct_driver |
 |---|---|---|---|---|
 | Gemini | 1.0 (3/3) | 1.0 (3/3) | 1.0 (3/3) | 1.0 (3/3) |
-| Claude (both paths) | 1.0 (5/5) | **0.0 (0/5)** | 1.0 (5/5) | 1.0 (5/5) |
+| All Claude responses (both paths) | 1.0 (5/5) | **0.0 (0/5)** | 1.0 (5/5) | 1.0 (5/5) |
 
 ## Reading this honestly
 

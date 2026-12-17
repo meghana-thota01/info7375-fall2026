@@ -53,14 +53,20 @@ cd fall-2026/meghana-t/final-project
 python3 scripts/automated_checks.py      # runs 3 self-tests, prints results
 python3 scripts/derive_label.py          # runs 4 self-tests incl. the empty-driver edge case
 
+#    Then the full offline test suite and the plausibility audit:
+python3 -m unittest discover -s tests -v   # 14 tests, no model, no login
+python3 scripts/plausibility_audit.py      # recomputes 18 answer keys; feeds impossible answers
+
 # 2. See the whole pipeline run end to end with an explicitly labeled
 #    placeholder response — no real model call, no real claim.
 cd scripts && python3 full_pipeline_dryrun.py
 
 # 3. Run a REAL Claude generation (needs claude -p logged in, no API key set).
-python3 run_claude_pilot.py
-#    Writes ../reports/claude_pilot_log.json. Read stdout before running
-#    again — each call counts against your Northeastern usage limit.
+python3 run_claude_pilot.py --model sonnet
+#    Always pin --model: without it the log can only say
+#    "claude-code-default-unpinned". Appends to ../reports/claude_pilot_log.json
+#    (never overwrites). Read stdout before running again — each call counts
+#    against your Northeastern usage limit.
 
 # 4. Run a REAL Gemini generation — manual, by disclosed design:
 #    a. python3 prompt_contract.py   # prints the exact prompt for one table
@@ -126,3 +132,9 @@ cd .. && python3 scripts/ethics_gate.py
    re-verified against what AI Studio's Playground actually ran at pilot
    time. Treat `model_name` as whatever string was on screen when the
    response was captured, not as a claim about the model's current name.
+   **This already happened once on the Claude side:** the 2 scripted
+   `claude -p` runs on 2026-12-14 were first labeled
+   `claude-sonnet-5-5-via-claude-p`, but the script never passed `--model`,
+   and the only record of Claude Code's default (the login screen) says
+   Opus 5.5. Relabeled `claude-code-default-unpinned` on 2026-12-17, and
+   `run_claude_pilot.py` now records the model it was told to use.

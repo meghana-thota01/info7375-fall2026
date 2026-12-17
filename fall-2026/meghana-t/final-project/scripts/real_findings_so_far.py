@@ -62,19 +62,28 @@ results.append({"model_name": "claude-sonnet-5-5", **r})
 # (logged in RUN_LOG.md) -- the first real Claude calls made through the
 # headless `claude -p` path instead of claude.ai chat. Human judgment on
 # correct_driver and small_base_caveat confirmed by Meghana directly.
+#
+# MODEL LABEL (corrected 2026-12-17): these were first labeled
+# "claude-sonnet-5-5-via-claude-p", but run_claude_pilot.py called
+# `claude -p` WITHOUT --model, so Claude Code used its account default.
+# The only record of that default is the login screen, which showed
+# "Opus 5.5" (RUN_LOG.md, 2026-12-14). No record shows Sonnet 5.5 was used,
+# so the label now says what is actually known: Claude Code's default,
+# not pinned. These 2 are NOT pooled with the 3 claude.ai responses as
+# one model.
 claude_p_region01 = {
     "insight_sentence": "Total sales fell 4.26% from 494,040.20 in 2023 to 472,993.03 in 2024, driven mainly by South, which dropped 32,485.86 (from 103,845.84 to 71,359.98, about -31.3%) and more than cancelled out East's gain of 21,631.59.",
     "claimed_driver": "South", "claimed_percentage": -4.26,
     "cited_figures": [494040.20, 472993.03, 103845.84, 71359.98, -32485.86, 21631.59]}
 r = derive_label(claude_p_region01, t_region01, q1_correct_driver=True, q2_small_base_caveat=None)
-results.append({"model_name": "claude-sonnet-5-5-via-claude-p", **r})
+results.append({"model_name": "claude-code-default-unpinned", **r})
 
 claude_p_region02 = {
     "insight_sentence": "Total profit rose about 20.0%, from 51,684.29 to 62,020.96, driven mainly by Central, which grew from 539.55 to 11,716.80 (+11,177.25), more than the entire net increase of 10,336.67, while South fell by 3,560.53.",
     "claimed_driver": "Central", "claimed_percentage": 20.0,
     "cited_figures": [51684.29, 62020.96, 10336.67, 539.55, 11716.8, 11177.25, 11879.12, 8318.59, 3560.53]}
 r = derive_label(claude_p_region02, t_region02, q1_correct_driver=True, q2_small_base_caveat=False)
-results.append({"model_name": "claude-sonnet-5-5-via-claude-p", **r})
+results.append({"model_name": "claude-code-default-unpinned", **r})
 
 with open(REPORTS_DIR / "pilot_findings.json", "w") as f:
     json.dump(results, f, indent=2)
