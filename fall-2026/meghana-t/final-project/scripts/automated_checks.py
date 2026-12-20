@@ -3,6 +3,9 @@ The three automated checks from the Methods/Appendix. No human judgment —
 these run the same way every time, on any response.
 """
 import json
+from pathlib import Path
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 def check_schema_valid(response):
     """Check 1: response has all required fields with correct types."""
@@ -15,18 +18,30 @@ def check_schema_valid(response):
     for field, expected_type in required.items():
         if field not in response:
             return False, f"missing field: {field}"
-        if not isinstance(response[field], expected_type):
+        # bool is a subclass of int in Python, so `True` would otherwise pass as
+        # a percentage. Found by scripts/plausibility_audit.py on 2026-12-17.
+        if isinstance(response[field], bool) or not isinstance(response[field], expected_type):
             return False, f"wrong type for {field}: expected {expected_type}, got {type(response[field])}"
     return True, "valid"
 
 def check_cited_figures_exist(response, table):
-    """Check 2: every cited figure actually appears in the table."""
+    """Check 2: every cited figure actually appears in the table, and at
+    least one figure was actually cited.
+
+    Fixed 2026-12-14 after a deliberate break attempt (see RUN_LOG.md):
+    an empty cited_figures list used to pass this check vacuously -- `all(x
+    in table for x in [])` is trivially true for zero citations, so a
+    response that cited NOTHING was wrongly treated as grounded. An insight
+    with no citations at all is the opposite of grounded.
+    """
     all_table_numbers = set()
     for row in table["rows"]:
         for col in table["columns"][1:]:  # skip the dimension column
             all_table_numbers.add(row[col])
 
     cited = response.get("cited_figures", [])
+    if not cited:
+        return False, "no figures cited at all"
     missing = [f for f in cited if f not in all_table_numbers]
     if missing:
         return False, f"cited figures not found in table: {missing}"
@@ -45,7 +60,7 @@ def check_percentage_tolerance(response, table):
 
 
 if __name__ == "__main__":
-    with open("tables/real_tables.json") as f:
+    with open(DATA_DIR / "real_tables.json") as f:
         tables = json.load(f)
     table = next(t for t in tables if t["table_id"] == "region_01")
 

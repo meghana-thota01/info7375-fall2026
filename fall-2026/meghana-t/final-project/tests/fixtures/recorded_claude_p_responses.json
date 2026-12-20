@@ -1,0 +1,22 @@
+[
+  {
+    "table_id": "region_01",
+    "source": "RUN_LOG.md, 2026-12-14, real claude -p output (recorded)",
+    "raw_response": "{\n  \"insight_sentence\": \"Total sales fell 4.26% from 494,040.20 in 2023 to 472,993.03 in 2024, driven mainly by South, which dropped 32,485.86 (from 103,845.84 to 71,359.98, about -31.3%) and more than cancelled out East's gain of 21,631.59.\",\n  \"claimed_driver\": \"South\",\n  \"claimed_percentage\": -4.26,\n  \"cited_figures\": [494040.20, 472993.03, 103845.84, 71359.98, -32485.86, 21631.59]\n}",
+    "expected": {
+      "schema": true,
+      "citations": false,
+      "tolerance": true
+    }
+  },
+  {
+    "table_id": "region_02",
+    "source": "RUN_LOG.md, 2026-12-14, real claude -p output (recorded)",
+    "raw_response": "{\n  \"insight_sentence\": \"Total profit rose about 20.0%, from 51,684.29 to 62,020.96, driven mainly by Central, which grew from 539.55 to 11,716.80 (+11,177.25), more than the entire net increase of 10,336.67, while South fell by 3,560.53.\",\n  \"claimed_driver\": \"Central\",\n  \"claimed_percentage\": 20.0,\n  \"cited_figures\": [51684.29, 62020.96, 10336.67, 539.55, 11716.8, 11177.25, 11879.12, 8318.59, 3560.53]\n}",
+    "expected": {
+      "schema": true,
+      "citations": false,
+      "tolerance": true
+    }
+  }
+]
