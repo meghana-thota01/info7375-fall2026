@@ -273,9 +273,9 @@ What I understand now / still do not understand: Whether my "cite only table cel
 
 Evidence, commit, and next step: `scripts/classify_citations.py`, `tests/test_checks.py`, `reports/METRIC-READOUT.md`. Next: record the video.
 
-## Dec 19–20, 2026 — The explainer video
+## Dec 20, 2026 — The explainer video (recorded Dec 19)
 
-Date: Dec 19–20, 2026
+Date: Dec 20, 2026 (recording made Dec 19)
 
 What I tried and expected: Build the 3–6 minute explainer with the Brutalist pipeline, with the live run as a real screen capture, as the assignment allows.
 
