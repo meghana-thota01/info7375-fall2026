@@ -157,6 +157,6 @@ and keeps its own terms.
 - Repository: https://github.com/meghana-thota01/info7375-fall2026
 - Branch: `contrib/meghana-t-ai-insight-benchmark`
 - PR: https://github.com/meghana-thota01/info7375-fall2026/pull/1
-- Final commit: *(update to the last commit hash at actual submission)*
+- Final commit: the hash given in the Canvas submission (a commit cannot contain its own hash)
 - Portfolio piece: [PORTFOLIO.md](PORTFOLIO.md) (public; this is the maintained version)
-- Explainer video: *(added once recorded)*
+- Explainer video (4:14, unlisted): https://youtu.be/JtoARMdRXJM

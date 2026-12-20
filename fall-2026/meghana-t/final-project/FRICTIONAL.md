@@ -273,3 +273,18 @@ What I understand now / still do not understand: Whether my "cite only table cel
 
 Evidence, commit, and next step: `scripts/classify_citations.py`, `tests/test_checks.py`, `reports/METRIC-READOUT.md`. Next: record the video.
 
+## Dec 19–20, 2026 — The explainer video
+
+Date: Dec 19–20, 2026
+
+What I tried and expected: Build the 3–6 minute explainer with the Brutalist pipeline, with the live run as a real screen capture, as the assignment allows.
+
+What happened / what I found difficult or checked: My first usable recording showed my browser with private chat titles for a few seconds, so I discarded it and re-recorded with Terminal full screen and a one-line runner that paused between the four commands (tests, plausibility audit, citation classifier, ethics gate). The kept take is one continuous 66-second screen capture with no audio; I chose not to narrate it in my own voice. The first full video met the requirements but every card had the same layout, one card's highlight order did not match its narration, and Gate T flagged narration that read the card aloud. A rebuilt version in my pitch film's style then failed Gate T once (two labels overlapping on the data card), and on review had a stray "?." in the opening line and a cut-off sentence on the "34 of 34" card.
+
+What I did next: Fixed each one (moved the data card's highlight, reworded its narration, corrected the opening line, shortened the card sentence) and re-rendered until Gate T passed. The final video is the Brutalist card master with my uncut recording inserted after the data card and Kokoro narration lines laid over it at each command's start. Claude checked that all 1,985 frames of the recording appear in the final video as one unbroken, identical run. Uploaded as unlisted: https://youtu.be/JtoARMdRXJM (4:14).
+
+What Claude or another person contributed: Claude wrote the beat sheets and build scripts, fixed the Gate T failure, assembled the final video in its sandbox, and verified it frame by frame. I recorded the terminal run, rendered every card on my Mac with the pipeline, reviewed each version, chose the pitch-film style, and uploaded the video.
+
+What I understand now / still do not understand: A gate passing is not the same as the video being right: two visible defects passed Gate T and were only caught by looking at the frames.
+
+Evidence, commit, and next step: https://youtu.be/JtoARMdRXJM; `README.md` and `PORTFOLIO.md` links. Next: submit on Canvas.

@@ -68,5 +68,6 @@ My signed attestation, including what I could not personally verify, is in [`rep
 ## Demo
 
 - Repository: [github.com/meghana-thota01/info7375-fall2026](https://github.com/meghana-thota01/info7375-fall2026)
+- Explainer video (4:14): [https://youtu.be/JtoARMdRXJM](https://youtu.be/JtoARMdRXJM), including an uncut live terminal run of the tests, plausibility audit, citation classifier and ethics gate
 - Pull request: [#1 — Final project: AI Dashboard Insight Benchmark](https://github.com/meghana-thota01/info7375-fall2026/pull/1)
 - Run it (offline, no model, no login): `cd fall-2026/meghana-t/final-project && python3 -m unittest discover -s tests -v`, `python3 scripts/plausibility_audit.py`, and `python3 scripts/ethics_gate.py` (privacy + honesty gate, real output in [`reports/ethics_gate_output.txt`](reports/ethics_gate_output.txt)).
